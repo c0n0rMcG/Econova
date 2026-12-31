@@ -7,7 +7,6 @@ const CONTENT=window.ECON_CONTENT||{};
 reqs.forEach(r=>{const c=CONTENT[r.code];if(!c||!c.sections.some(x=>x.req===r.id))return;r.status=Math.max(r.status,2);r.written=true;
  r.diagrams=ECON_DIAGRAMS.filter(d=>d.specs.includes(r.code)&&d.engine).map(d=>d.id);r.defs=ECON_GLOSSARY.filter(g=>g.specs.includes(r.code)).map(g=>g.term);
  r.questions=((window.ECON_QUESTIONS||{})[r.code]||[]).map(q=>q.source);r.eval=(c.eval||[]).map(e=>e.arg)});
-const stTag=n=>`<span class="st st${n}">${esc(C.statuses[n])}</span>`;
 const tcol=t=>`style="--c:var(--t${t})"`;
 const pct=(a,b)=>b?Math.round(100*a/b):0;
 const bar=(p,t)=>`<div class="bar-prog" ${t?tcol(t):''}><i style="width:${p}%"></i></div>`;
@@ -25,10 +24,10 @@ const TDESC={1:'How markets allocate resources through demand, supply and prices
  4:'Globalisation, trade, the balance of payments, exchange rates, poverty, development, the financial sector and the role of the state.'};
 const ICON={papers:'<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>',diagrams:'<path d="M4 4v16h16M7 8l10 8M7 16l10-8"/>',glossary:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',practice:'<path d="M9 11l3 3 8-8M20 12v7H4V5h11"/>',revise:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',exam:'<path d="M12 3l9 4-9 4-9-4zM7 10v5c3 2 7 2 10 0v-5"/>',evaluation:'<path d="M12 4v16M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0zM8 20h8"/>',calcs:'<path d="M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',examples:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',connections:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="9" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.3 7l7.4 1.5M7 8.5l1.5 7M16 11l-5.5 5.5"/>',tracker:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'};
 const icon=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
-const RES=[['papers','Past papers','Papers and mark schemes, 2017 to 2025'],['diagrams','Diagrams','Every graph, explained'],['glossary','Glossary','Definitions A to Z'],['practice','Practice questions','Questions and knowledge checks'],['revise','Revision tools','Flashcards and weak areas'],['exam','Exam preparation','Papers and technique'],['evaluation','Evaluation','Ideas for top marks'],['calcs','Calculations','Maths skills worked'],['examples','Examples','Real-world cases'],['connections','Connections','Links across themes'],['tracker','Spec tracker','Every requirement']];
+const RES=[['papers','Past papers','Papers and mark schemes, 2017 to 2025'],['diagrams','Diagrams','Every graph, explained'],['glossary','Glossary','Definitions A to Z'],['practice','Practice questions','Questions and knowledge checks'],['revise','Revision tools','Flashcards and weak areas'],['exam','Exam preparation','Papers and technique'],['evaluation','Evaluation','Ideas for top marks'],['calcs','Calculations','Maths skills worked'],['examples','Examples','Real-world cases'],['connections','Connections','Links across themes'],['tracker','My tracker','Rate your confidence']];
 
 const TABS=['papers','diagrams','glossary'];
-function nav(a,b){const theme=a=='theme'?+b:a=='spec'&&byCode[b]?byCode[b].theme:0,area=AREAS[a]?a:theme?areaOf(theme):'';
+function nav(a,b){$('#acct').classList.toggle('on',a=='account');const theme=a=='theme'?+b:a=='spec'&&byCode[b]?byCode[b].theme:0,area=AREAS[a]?a:theme?areaOf(theme):'';
  const tab=a=='paper'?'papers':a=='diagram'?'diagrams':a;
  const rest=RES.filter(x=>!TABS.includes(x[0]));
  const drop=(label,on,items,wide)=>`<div class="drop"><button type="button" class="${on?'on':''}" aria-expanded="false">${label}</button><div class="menu${wide?' wide':''}">${items}</div></div>`;
@@ -45,7 +44,7 @@ function trail(a,b){if(!a)return '';let p=[['#/','Home']],here;
  else if(a=='papers'&&b){p.push(['#/papers','Past papers']);here=b=='questions'?'Find a question':b.replace('-',' Paper ')}
  else if(a=='paper'){p.push(['#/papers','Past papers']);here=b.replace('-',' Paper ')}
  else if(a=='diagram'){p.push(['#/diagrams','Diagrams']);here=(ECON_DIAGRAMS.find(x=>x.id==b)||{}).title||'Diagram'}
- else here=a=='search'?'Search':(RES.find(x=>x[0]==a)||[0,'Page'])[1];
+ else here=a=='search'?'Search':a=='account'?'Account':(RES.find(x=>x[0]==a)||[0,'Page'])[1];
  const up=p[p.length-1];
  return `<nav class="trail" aria-label="Breadcrumb"><a class="back" href="${up[0]}">← Back to ${esc(up[1])}</a><ol>${p.map(([h,t])=>`<li><a href="${h}">${esc(t)}</a></li>`).join('')}<li aria-current="page">${esc(here)}</li></ol></nav>`}
 
@@ -56,6 +55,42 @@ const pts=l=>`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 const pqCard=q=>`<details class="pq" data-y="${q.y}" data-p="${q.p}" data-m="${q.m}"><summary><span class="pqmeta"><span class="marks">${q.m} marks</span>${q.y} · Paper ${q.p} · Q${q.n}</span><span class="pqq">${esc(q.q)}</span></summary><div class="pqbody">${q.b.length?`<h4>${q.e.length?'Points the mark scheme credits':'Mark scheme points'}</h4>${pts(q.b)}`:''}${q.e.length?`<h4>Evaluation points</h4>${pts(q.e)}`:''}${q.b.length||q.e.length?'':'<p class="mute">This answer is a diagram or calculation: see the mark scheme.</p>'}<p class="small mute">Indicative content, not a full or model answer. Check any figure or diagram in the paper itself.</p><div class="pills">${pdf(q.y,q.p)}${pdf(q.y,q.p,1)}${q.c.map(c=>`<a class="pill code" href="#/spec/${c}">${c} ${esc(byCode[c].title)}</a>`).join('')}</div></div></details>`;
 const seg=(name,label,opts)=>`<div class="seg" role="group" aria-label="${label}" data-f="${name}"><button type="button" class="on" data-v="">All ${label.toLowerCase()}</button>${opts.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`;
 const V={};
+const weakLink=k=>{const x=byCode[k];return `<div class="small"><a href="${x?'#/spec/'+k:`#/theme/${k[0]}/${k}`}">${k} ${esc(x?x.title:SP.topics[k]||'')}</a></div>`};
+const PAPERS=[['p1','Paper 1','Microeconomics'],['p2','Paper 2','Macroeconomics'],['p3','Paper 3','Micro & Macro (synoptic)']];
+const examTime=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?new Date(+m[1],m[2]-1,+m[3],9):null};
+const niceDate=d=>examTime(d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+// counts down to 9am on the chosen day
+function countHtml(d,secs){const at=examTime(d),left=at-Date.now();
+ if(left<=0)return `<span class="cdnow">${at.toDateString()==new Date().toDateString()?'Today. Good luck!':'This date has passed'}</span>`;
+ const u=[[Math.floor(left/864e5),'days'],[Math.floor(left/36e5)%24,'hours'],[Math.floor(left/6e4)%60,'mins']];if(secs)u.push([Math.floor(left/1e3)%60,'secs']);
+ return u.map(([n,t])=>`<span><b>${n}</b><small>${t}</small></span>`).join('')}
+const counter=(d,secs)=>`<div class="cd" role="timer" data-count="${d}" data-secs="${secs?1:''}">${countHtml(d,secs)}</div>`;
+setInterval(()=>document.querySelectorAll('[data-count]').forEach(el=>el.innerHTML=countHtml(el.dataset.count,el.dataset.secs)),1000);
+const finals=()=>{const l=PAPERS.filter(([k])=>examTime(ST.get('d:'+k)));
+ return l.length?`<section class="finals" aria-label="Countdown to your A-Level papers">${l.map(([k,p,n])=>`<div class="card final ${k}"><span class="kicker">${p}</span><h2>${n}</h2>${counter(ST.get('d:'+k),1)}<p class="small mute">${niceDate(ST.get('d:'+k))}</p></div>`).join('')}</section>`:'<p class="setdates"><a href="#/account">Set exam dates in Account</a></p>'};
+const testCard=k=>{const d=ST.get('d:'+k),note=ST.get('n:'+k);return examTime(d)?`<div class="testcd"><b>Next ${k} test</b>${counter(d)}<span class="small mute">${niceDate(d)}</span>${note?`<span class="note">${esc(note)}</span>`:''}</div>`:''};
+const dateRow=(k,label)=>`<label class="datef"><span>${label}</span><input type="date" data-key="d:${k}" value="${esc(ST.get('d:'+k))}"></label>`;
+V.account=()=>{const AC=window.ECON_ACCOUNT,u=AC.user,n=tally(subs),weak=ST.weak();
+ const who=u?`<h2>${esc(u.displayName||'Your account')}</h2><p class="mute">${esc(u.email)}</p><button type="button" class="pill" data-out>Sign out</button>`
+  :!AC.enabled?'<h2>Guest</h2><p class="mute">Accounts are not switched on yet. Your ratings and exam dates are saved on this device.</p>'
+  :AC.failed?'<h2>Guest</h2><p class="mute">The sign-in service could not be reached. Your ratings and exam dates are saved on this device.</p>'
+  :!AC.ready?'<p class="mute">Checking your account…</p>'
+  :'<h2>You are browsing as a guest</h2><p class="mute">Your progress and exam dates won’t sync across devices without an account.</p><div class="pills"><button type="button" class="pill primary" data-auth="signup">Create account</button><button type="button" class="pill" data-auth="signin">Sign in</button></div>';
+ return `<h1>Account</h1><div class="card">${who}${AC.status?`<p class="bad" role="status">${esc(AC.status)}</p>`:''}</div>
+ <h2>Personal revision tracker</h2><div class="card">${themeBars()}<p class="small">${n[3]} sub-topics confident, ${n[2]} OK, ${n[1]} weak, ${n[0]} not rated.</p>${weak.length?`<b>Weak areas</b>${weak.slice(0,8).map(weakLink).join('')}`:''}<div class="pills"><a class="pill primary" href="#/tracker">Update my tracker</a></div></div>
+ <h2>Exam dates</h2><p class="small mute">Saved as you type. Countdowns run to 9am on the day. <span id="savedmsg" role="status"></span></p>
+ <div class="card"><h3>Final A-Level Economics papers</h3><div class="dates">${PAPERS.map(([k,p,t])=>dateRow(k,`${p}: ${t}`)).join('')}</div></div>
+ <div class="grid">${[['micro','Microeconomics'],['macro','Macroeconomics']].map(([k,t])=>`<div class="card"><h3>${t} next test</h3>${dateRow(k,'Test date')}<label class="datef"><span>What will this test cover?</span><textarea data-key="n:${k}" rows="3" maxlength="300">${esc(ST.get('n:'+k))}</textarea></label></div>`).join('')}</div>`};
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.key;if(!k)return;ST.set(k,e.target.value);const m=$('#savedmsg');if(m)m.textContent='Saved.'});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-auth]');if(a)ECON_ACCOUNT.open(a.dataset.auth);if(e.target.closest('[data-out]'))ECON_ACCOUNT.signOut()});
+// redraw after data changes, without moving the page or interrupting typing
+function rerender(){const el=document.activeElement;if(el&&el.dataset&&el.dataset.key)return;
+ const [a]=location.hash.replace(/^#\/?/,'').split('/');if(!['','micro','macro','account','tracker','revise','spec'].includes(a))return;
+ const y=scrollY,f=el&&el.dataset&&el.dataset.conf?`[data-conf="${el.dataset.conf}"][data-v="${el.dataset.v}"]`:'';
+ if(a=='spec'){document.querySelectorAll('[data-conf]').forEach(b=>{const on=ST.conf(b.dataset.conf)==+b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
+ if(a=='revise'&&$('#io').innerHTML)return;
+ route();window.scrollTo({top:y,behavior:'instant'});if(f)$(f)?.focus({preventScroll:true})}
+document.addEventListener('econ:data',rerender);
 const paperTabs=on=>`<nav class="pills picker" aria-label="Past paper views">${[['papers','Papers'],['papers/questions','Find a question by topic']].map(([h,t])=>`<a class="pill${on==h?' on':''}" href="#/${h}">${t}</a>`).join('')}</nav>`;
 V.papers=id=>{const m=/^(\d{4})-([123])$/.exec(id||'');
  if(m){const y=+m[1],p=+m[2],qs=PQ.filter(q=>q.y==y&&q.p==p);return `<h1>${y} Paper ${p}: questions and mark points</h1><p class="lead">${PNAME[p]}. ${qs.length} written questions.</p><div class="pills">${pdf(y,p)}${pdf(y,p,1)}</div>${qs.map(pqCard).join('')}`}
@@ -76,14 +111,15 @@ function pqFilter(){const f=Object.fromEntries([...document.querySelectorAll('.s
 const MOTIF={micro:'<svg class="motif" viewBox="0 0 400 120" aria-hidden="true"><path class="soft" d="M20 30H380M20 60H380M20 90H380"/><path d="M30 6V108H370"/><path d="M80 18C150 62 230 86 330 96"/><path d="M80 98C170 90 250 66 330 16"/><path class="soft" d="M204 68V108M30 68H204"/><circle cx="204" cy="69" r="4"/><text x="338" y="99">D</text><text x="338" y="20">S</text></svg>',
  macro:'<svg class="motif" viewBox="0 0 400 120" aria-hidden="true"><path class="soft" d="M20 30H380M20 60H380M20 90H380"/><path d="M30 6V108H370"/><path d="M70 98C190 96 250 84 270 12"/><path d="M90 20C160 66 240 90 340 98"/><path d="M290 12V108" stroke-dasharray="6 6"/><text x="346" y="101">AD</text><text x="240" y="18">AS</text><text x="296" y="20">LRAS</text></svg>'};
 V.home=()=>{const vis=ST.visited(),weak=ST.weak();
- return `<section class="hero"><div class="logoplate"><img class="logoimg onlight" src="${C.logo}" alt="Econova" width="1201" height="339"><img class="logoimg ondark" src="${C.logoDark}" alt="Econova" width="1201" height="339"></div><h1>${esc(C.tagline)}</h1><div class="board">${esc(C.board)} Economics A · 9EC0</div></section>
- <div class="doors">${Object.entries(AREAS).map(([k,x])=>`<a class="door ${k}" href="#/${k}"><h2>${x.name}</h2>${MOTIF[k]}<div class="years">${x.themes.map(t=>`<span><em class="yr y${t<3?1:2}">${yr(t)}</em><span><b>Theme ${t}</b> ${esc(SP.themes[t])}</span></span>`).join('')}</div><span class="go"><span>Explore ${x.name.toLowerCase()}</span><span aria-hidden="true">→</span></span></a>`).join('')}</div>
+ return `${finals()}<section class="hero"><div class="logoplate"><img class="logoimg onlight" src="${C.logo}" alt="Econova" width="1201" height="339"><img class="logoimg ondark" src="${C.logoDark}" alt="Econova" width="1201" height="339"></div><h1>${esc(C.tagline)}</h1><div class="board">${esc(C.board)} Economics A · 9EC0</div></section>
+ <div class="doors">${Object.entries(AREAS).map(([k,x])=>`<a class="door ${k}" href="#/${k}"><h2>${x.name}</h2>${MOTIF[k]}<div class="years">${x.themes.map(t=>`<span><em class="yr y${t<3?1:2}">${yr(t)}</em><span><b>Theme ${t}</b> ${esc(SP.themes[t])}</span></span>`).join('')}</div>${testCard(k)}<span class="go"><span>Explore ${x.name.toLowerCase()}</span><span aria-hidden="true">→</span></span></a>`).join('')}</div>
  <section class="explore"><h2>Explore More</h2><div class="pills">${RES.map(([h,t])=>`<a class="pill" href="#/${h}">${icon(h)}${t}</a>`).join('')}</div></section>
- <section class="dash"><h2>Your progress</h2><div class="grid"><div class="card"><b>Self-rated understanding</b>${bar(rated(reqs))}<p class="small mute">${rated(reqs)}% of requirements rated developing or confident. <a href="#/revise">Review</a></p></div>
+ <section class="dash"><h2>Your progress</h2><div class="grid"><div class="card"><b>Your confidence</b>${bar(rated(reqs))}<p class="small mute">${rated(reqs)}% of the course rated OK or confident. <a href="#/revise">Review</a></p></div>
  <div class="card"><b>Recently visited</b>${vis.length?vis.map(c=>`<div><a href="#/spec/${c}">${c} ${esc(byCode[c]?.title||'')}</a></div>`).join(''):'<p class="mute small">Nothing yet.</p>'}</div>
- <div class="card"><b>Recommended revision</b>${weak.length?weak.slice(0,6).map(k=>`<div class="small"><a href="#/spec/${k.split('.').slice(0,3).join('.')}">${k}</a></div>`).join(''):'<p class="mute small">Rate requirements as “weak” and they appear here.</p>'}</div></div></section>`};
+ <div class="card"><b>Recommended revision</b>${weak.length?weak.slice(0,6).map(weakLink).join(''):'<p class="mute small">Topics you rate “Weak” appear here.</p>'}</div></div></section>`};
 
 const landing=k=>()=>{const x=AREAS[k];return `<div class="page ${k}"><header class="banner"><span class="kicker">Year 1: Theme ${x.themes[0]} · Year 2: Theme ${x.themes[1]}</span><h1>${x.name}</h1><p class="lead">${x.blurb}</p></header>
+ ${testCard(k)||'<p class="setdates"><a href="#/account">Set your next test date in Account</a></p>'}
  <div class="duo">${x.themes.map(t=>`<section class="card tcard themecard" ${tcol(t)}><em class="yr y${t<3?1:2}">${yr(t)}</em><h2>Theme ${t}: ${esc(SP.themes[t])}</h2><p>${TDESC[t]}</p><div class="pills">${topicsOf(t).map(k=>`<a class="pill" href="#/theme/${t}/${k}">${k} ${esc(SP.topics[k])}</a>`).join('')}</div><a class="pill primary" href="#/theme/${t}">All Theme ${t} topics <span class="arr" aria-hidden="true">→</span></a></section>`).join('')}</div></div>`};
 V.micro=landing('micro');V.macro=landing('macro');
 
@@ -128,7 +164,8 @@ V.spec=code=>{const s=byCode[code];if(!s)return V.nf();ST.visit(code);const c=CO
  else body=sk('A. Introduction')+sk('B. Definitions')+sk('C. Detailed explanations (what, why, how, theory, assumptions, mechanism, consequences, limitations, applications, connections)')+sk('D. Economic consequences (who gains and loses; short and long run)')+sk('E. Advantages, disadvantages and efficiency')+sk('Evaluation (argument, mechanism, diagram, counter, conditions, judgement)')+sk('Real-world applications')+sk('Exam questions and technique');
  return `<div class="layout theme-${t}">${side(code)}<div class="lesson"><header class="lesson-head"><span class="kicker">${s.topic} ${esc(SP.topics[s.topic])}</span><h1>${s.code} ${esc(s.title)}</h1>
  <div class="pills"><span class="pill year">${yr(t)} · Theme ${t}</span>${past.length?`<button type="button" class="pill" data-jump="pastq">${past.length} past-paper question${past.length>1?'s':''}</button>`:''}</div></header>
- <details class="reqs"><summary>Specification requirements and your self-rating</summary>${R.map(r=>reqRow(r)).join('')}</details>
+ <div class="myconf"><span>How confident are you in ${code}?</span>${conf(code,code)}</div>
+ <details class="reqs"><summary>Specification requirements</summary>${R.map(r=>reqRow(r)).join('')}</details>
  ${body}
  <h2>Linked resources</h2><div class="grid">
  <div class="card"><b>Diagrams</b>${dia.length?dia.map(d=>`<div><a href="#/diagram/${d.id}">${esc(d.title)}</a></div>`).join(''):'<p class="small mute">None linked</p>'}</div>
@@ -147,15 +184,16 @@ function dress(){const art=document.querySelector('.article');if(!art)return;
  art.querySelectorAll('h4.ev').forEach(h=>{const box=document.createElement('div');box.className='evblock';h.before(box);let n=h;
   do{const next=n.nextElementSibling;box.appendChild(n);n=next}while(n&&!n.matches('h1,h2,h3,h4,.exam,.ext,.dgbox,[data-dg],table,.eq'))});
  art.querySelectorAll('p>b:first-child').forEach(b=>{if(/example|calculation|worked/i.test(b.textContent)&&!b.parentElement.closest('.exam,.ext,.evblock'))b.parentElement.classList.add('worked')})}
-function reqRow(r){const n=ST.rating(r.key);return `<div class="req" id="r-${r.key}"><b>${r.id})</b><div>${esc(r.text)}${r.bullets.length?`<ul>${r.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}</div><div class="rate" role="group" aria-label="Self rating for ${r.key}">${[['1','Weak'],['2','OK'],['3','Confident']].map(([v,l])=>`<button data-rate="${r.key}" data-v="${v}" class="${n==v?'on':''}">${l}</button>`).join('')}</div></div>`}
-
-V.tracker=()=>{const cs=cov(reqs);return `<h1>Specification tracker</h1><p class="lead">All ${reqs.length} requirements from the Edexcel Economics A specification (Issue 2, October 2016), extracted programmatically and preserved verbatim. A requirement counts as <b>fully covered</b> only after its content has been independently checked.</p>
- <div class="grid">${C.statuses.map((s,i)=>`<div class="card">${stTag(i)}<div style="font-size:1.8rem;font-weight:700">${cs.c[i]}</div></div>`).join('')}</div>
- <div class="row" style="margin:16px 0"><label>Theme <select id="ft"><option value="">All</option>${[1,2,3,4].map(t=>`<option>${t}</option>`).join('')}</select></label><label>Status <select id="fs"><option value="">All</option>${C.statuses.map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select></label><input id="fq" placeholder="Filter text" aria-label="Filter requirements"></div>
- <div style="overflow:auto"><table><thead><tr><th>Req</th><th>Requirement</th><th>Status</th><th>Written</th><th>Checked</th><th>Diagrams</th><th>Definitions</th><th>Exam Qs</th><th>Evaluation</th></tr></thead><tbody id="tb"></tbody></table></div>`};
-function trackerFill(){const t=$('#ft').value,s=$('#fs').value,q=$('#fq').value.toLowerCase();
- $('#tb').innerHTML=reqs.filter(r=>(!t||r.theme==t)&&(s===''||r.status==s)&&(!q||(r.key+r.text+r.bullets.join(' ')+r.title).toLowerCase().includes(q))).map(r=>`<tr><td><a href="#/spec/${r.code}">${r.key}</a></td><td>${esc(r.text)}${r.bullets.length?'<br><span class="small mute">'+r.bullets.map(esc).join(' · ')+'</span>':''}</td><td>${stTag(r.status)}</td><td>${r.written?'✓':'–'}</td><td>${r.checked?'✓':'–'}</td><td>${r.diagrams.length||'–'}</td><td>${r.defs.length||'–'}</td><td>${r.questions.length||'–'}</td><td>${r.eval.length||'–'}</td></tr>`).join('')}
-
+function reqRow(r){return `<div class="req" id="r-${r.key}"><b>${r.id})</b><div>${esc(r.text)}${r.bullets.length?`<ul>${r.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}</div></div>`}
+const LEVELS=[[1,'Weak'],[2,'OK'],[3,'Confident']];
+const conf=(k,label)=>`<div class="conf" role="group" aria-label="Confidence in ${esc(label)}">${LEVELS.map(([v,t])=>`<button type="button" data-conf="${k}" data-v="${v}" class="${ST.conf(k)==v?'on':''}" aria-pressed="${ST.conf(k)==v}">${t}</button>`).join('')}</div>`;
+const tally=list=>{const n=[0,0,0,0];list.forEach(x=>n[ST.rating(x.code)]++);return n};
+const themeBars=()=>[1,2,3,4].map(t=>{const l=subs.filter(x=>x.theme==t),n=tally(l);return `<div class="themeprog" ${tcol(t)}><div><b>Theme ${t}</b> <span class="small mute">${n[3]} confident · ${n[2]} OK · ${n[1]} weak · ${n[0]} not rated</span></div>${bar(pct(n[2]+n[3],l.length),t)}</div>`}).join('');
+let trackTheme=1;
+V.tracker=()=>`<h1>My revision tracker</h1><p class="lead">Rate how confident you feel about a whole topic or a single sub-topic. A sub-topic you have not rated takes its topic’s rating. Click a rating again to clear it.</p>
+ <div class="card">${themeBars()}</div>
+ <nav class="seg" aria-label="Theme">${[1,2,3,4].map(t=>`<button type="button" data-track="${t}" class="${t==trackTheme?'on':''}">Theme ${t} · ${yr(t)}</button>`).join('')}</nav>
+ ${topicsOf(trackTheme).map(k=>`<section class="card track" ${tcol(trackTheme)}><div class="trow head"><h2>${k} ${esc(SP.topics[k])}</h2>${conf(k,k)}</div>${subs.filter(x=>x.topic==k).map(x=>`<div class="trow"><a href="#/spec/${x.code}">${x.code} ${esc(x.title)}</a>${ST.conf(x.code)||!ST.conf(k)?'':`<small class="mute">from topic: ${LEVELS[ST.conf(k)-1][1]}</small>`}${conf(x.code,x.code)}</div>`).join('')}</section>`).join('')}`;
 V.glossary=term=>{const topics=[...new Set(ECON_GLOSSARY.flatMap(g=>g.specs.map(x=>x.slice(0,3))))].sort();return `<h1>Glossary</h1><p class="lead">${ECON_GLOSSARY.length} terms, listed A to Z. Search, or pick a topic. “Core” terms are used by the specification; “Additional” terms are useful extra vocabulary. Terms from all four themes are included.</p><div class="row"><input id="gq" placeholder="Search terms" aria-label="Search glossary" style="max-width:320px"><label>Topic <select id="gt"><option value="">All</option>${topics.map(t=>`<option value="${t}">${t} ${esc(SP.topics[t]||'')}</option>`).join('')}</select></label></div><div id="gl" style="margin-top:14px"></div>`};
 function glFill(sel){sel=sel?decodeURIComponent(sel):'';const q=$('#gq').value.toLowerCase(),t=$('#gt').value;let last='';
  $('#gl').innerHTML=ECON_GLOSSARY.filter(g=>(!t||g.specs.some(x=>x.startsWith(t)))&&(q?(g.term+g.def+g.explain).toLowerCase().includes(q):!sel||g.term==sel)).sort((a,b)=>a.term.localeCompare(b.term)).map(g=>{const L=g.term[0].toUpperCase(),h=L!=last?`<h2>${L}</h2>`:'';last=L;
@@ -195,8 +233,8 @@ V.exam=()=>{const E=ECON_EXAM;return `<h1>Examination technique</h1><p class="le
 
 V.connections=id=>`<h1>Cross-theme connections</h1><div class="grid">${ECON_CONNECTIONS.map(c=>`<div class="card" id="c-${c.id}" style="${c.id==id?'border-color:var(--ink)':''}"><b>${esc(c.title)}</b><p>${c.chain.map(esc).join(' → ')}</p><p class="small">${c.specs.map(s=>`<a href="#/spec/${s}">${s}</a>`).join(' ')}</p><p>${esc(c.text)}</p></div>`).join('')}</div>`;
 
-V.revise=()=>{const w=ST.weak(),r=reqs.filter(x=>ST.rating(x.key)>0);return `<h1>Revise</h1><div class="grid"><div class="card"><b>Weak areas</b>${w.length?w.map(k=>`<div><a href="#/spec/${k.split('.').slice(0,3).join('.')}">${k}</a> ${esc((reqs.find(x=>x.key==k)||{}).text||'')}</div>`).join(''):'<span class="small mute">None flagged. Mark requirements “Weak” on topic pages.</span>'}</div>
- <div class="card"><b>Progress</b><p>${r.length}/${reqs.length} rated · ${rated(reqs)}% developing or confident</p>${[1,2,3,4].map(t=>`<div class="small">Theme ${t}</div>${bar(rated(reqs.filter(x=>x.theme==t)),t)}`).join('')}</div></div>
+V.revise=()=>{const w=ST.weak(),r=subs.filter(x=>ST.rating(x.code)>0);return `<h1>Revise</h1><div class="grid"><div class="card"><b>Weak areas</b>${w.length?w.map(weakLink).join(''):'<span class="small mute">None flagged. Mark topics “Weak” in your tracker.</span>'}</div>
+ <div class="card"><b>Progress</b><p>${r.length}/${subs.length} sub-topics rated · ${rated(reqs)}% OK or confident</p>${[1,2,3,4].map(t=>`<div class="small">Theme ${t}</div>${bar(rated(reqs.filter(x=>x.theme==t)),t)}`).join('')}</div></div>
  <h2>Tools</h2><div class="row"><label>Theme <select id="rt"><option value="">All</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label><button id="fc">New flashcard</button><button id="kc">New knowledge check</button></div><div id="card" class="card" aria-live="polite">Choose a theme, then draw a glossary flashcard or a knowledge check.</div>
  <div class="row"><button id="exp">Export progress</button><button id="rst">Reset progress</button></div><div id="io"></div>`};
 
@@ -207,8 +245,8 @@ V.nf=()=>'<h1>Not found</h1><p><a href="#/">Home</a></p>';
 function closeNav(){$('#nav').classList.remove('open');$('#menubtn').setAttribute('aria-expanded',false);document.querySelectorAll('.drop>button').forEach(x=>x.setAttribute('aria-expanded',false))}
 function route(){const h=location.hash.replace(/^#\/?/,''),[a,b,c]=h.split('/').map(decodeURIComponent);
  $('#nav').innerHTML=nav(a,b);closeNav();let html;
- const f={'':V.home,micro:V.micro,macro:V.macro,practice:V.practice,theme:()=>V.theme(b),spec:()=>V.spec(b),tracker:V.tracker,glossary:()=>V.glossary(b),diagrams:V.diagrams,diagram:()=>V.diagram(b),examples:V.examples,calcs:V.calcs,exam:V.exam,evaluation:V.evaluation,connections:()=>V.connections(b),revise:V.revise,papers:()=>V.papers(b),paper:()=>V.paper(b,c),search:()=>V.search(h.slice(7))}[a||''];
- html=(f||V.nf)();if(!['','micro','macro','theme','spec','practice'].includes(a||''))html=`<div class="page${['exam','connections','evaluation','glossary','examples','diagram','search'].includes(a)?' read':''}">${html}</div>`;
+ const f={'':V.home,micro:V.micro,macro:V.macro,practice:V.practice,theme:()=>V.theme(b),spec:()=>V.spec(b),tracker:V.tracker,glossary:()=>V.glossary(b),diagrams:V.diagrams,diagram:()=>V.diagram(b),examples:V.examples,calcs:V.calcs,exam:V.exam,evaluation:V.evaluation,connections:()=>V.connections(b),revise:V.revise,account:V.account,papers:()=>V.papers(b),paper:()=>V.paper(b,c),search:()=>V.search(h.slice(7))}[a||''];
+ html=(f||V.nf)();if(!['','micro','macro','theme','spec','practice'].includes(a||''))html=`<div class="page${['exam','account','tracker','connections','evaluation','glossary','examples','diagram','search'].includes(a)?' read':''}">${html}</div>`;
  const app=$('#app');app.innerHTML=trail(a,b)+html;window.scrollTo(0,0);mount();dress();
  app.classList.remove('enter');if(a!='diagram'&&!app.querySelector('[data-dg]')){void app.offsetWidth;app.classList.add('enter')}
  if(a=='theme'&&c)document.getElementById('topic-'+c)?.scrollIntoView({behavior:'instant'});
@@ -217,7 +255,6 @@ function route(){const h=location.hash.replace(/^#\/?/,''),[a,b,c]=h.split('/').
  if(a=='papers'&&b=='questions'){$('#pqs').oninput=pqFilter;document.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{x.parentElement.querySelector('.on').classList.remove('on');x.classList.add('on');pqFilter()});pqFilter()}
  if(a=='practice'){const g=()=>{const t=$('#pt').value,q=$('#pq').value.toLowerCase();document.querySelectorAll('.pset').forEach(d=>d.hidden=!!(t&&d.dataset.t!=t)||!d.textContent.toLowerCase().includes(q))};$('#pt').onchange=$('#pq').oninput=g}
  if(a=='examples'&&$('#xq'))$('#xq').oninput=()=>{const q=$('#xq').value.toLowerCase();document.querySelectorAll('#xl>details').forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(q))};document.title=a?C.name+' – '+(document.querySelector('#app h1')?.textContent||a):C.name;
- if(a=='tracker'){['ft','fs','fq'].forEach(i=>$('#'+i).oninput=trackerFill);trackerFill()}
  if(a=='glossary'){$('#gq').oninput=$('#gt').onchange=()=>glFill();glFill(b);}
  if(a=='evaluation'){const f=()=>{const q=$('#eq').value.toLowerCase().trim();let n=0;document.querySelectorAll('#evlist>section').forEach(s=>{let m=0;s.querySelectorAll('details').forEach(d=>{d.hidden=!d.textContent.toLowerCase().includes(q);if(!d.hidden)m++});s.hidden=!m;n+=m});$('#ec').textContent=n+' shown'};$('#eq').oninput=f;f()}
  if(a=='diagrams'){$('#dq').oninput=dlFill;document.querySelectorAll('#dt button').forEach(x=>x.onclick=()=>{$('#dt .on').classList.remove('on');x.classList.add('on');dlFill()});dlFill()}
@@ -225,7 +262,8 @@ function route(){const h=location.hash.replace(/^#\/?/,''),[a,b,c]=h.split('/').
  if(a=='revise'){const pick=x=>x[Math.floor(Math.random()*x.length)],ok=t=>!$('#rt').value||t==$('#rt').value,show=(q,ans,code)=>{$('#card').innerHTML=`<p><b>${esc(q)}</b></p><details><summary>Show answer</summary><p>${esc(ans)}</p><a href="#/spec/${code}">${code}</a></details>`};$('#fc').onclick=()=>{const g=pick(ECON_GLOSSARY.filter(g=>ok(g.theme)));show(g.term,g.def,g.specs[0])};$('#kc').onclick=()=>{const q=pick(Object.entries(CONTENT).filter(([k])=>ok(k[0])).flatMap(([k,c])=>c.checks.map(x=>[...x,k])));show(q[0],q[1],q[2])};$('#exp').onclick=()=>{$('#io').innerHTML='<textarea style="width:100%;height:90px" id="ta" aria-label="Progress data"></textarea><div class="row"><button id="imp">Import pasted data</button></div>';$('#ta').value=ST.export();$('#imp').onclick=()=>{try{ST.import($('#ta').value);route()}catch(e){$('#ta').value='Invalid data'}}};let armed=0;$('#rst').onclick=e=>{if(!armed){armed=1;e.target.textContent='Click again to confirm reset'}else{ST.reset();route()}}}
  if(a=='spec'&&b&&location.hash.includes('#r-')){}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(b){ST.setRating(b.dataset.rate,+b.dataset.v==ST.rating(b.dataset.rate)?0:+b.dataset.v);const r=b.closest('.req');r.querySelectorAll('[data-rate]').forEach(x=>x.classList.toggle('on',+x.dataset.v==ST.rating(x.dataset.rate)))}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-conf]');if(b){const k=b.dataset.conf;ST.set('c:'+k,ST.conf(k)==+b.dataset.v?0:+b.dataset.v);return}
+ const t=e.target.closest('[data-track]');if(t){trackTheme=+t.dataset.track;rerender()}});
 document.addEventListener('DOMContentLoaded',()=>{document.title=C.name;$('#foot').innerHTML=`<nav aria-label="Footer">${[['','Home'],['micro','Microeconomics'],['macro','Macroeconomics'],...RES].map(([h,t])=>`<a href="#/${h}">${t}</a>`).join('')}</nav>${esc(C.name)} · ${esc(C.board)} Economics A (9EC0) · Independent study resource, not affiliated with or endorsed by Pearson.`;
  const nv=$('#nav'),mb=$('#menubtn');mb.onclick=()=>{const o=nv.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
  document.addEventListener('click',e=>{const d=e.target.closest('.drop>button'),open=d&&d.getAttribute('aria-expanded')=='true';
