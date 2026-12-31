@@ -27,10 +27,14 @@ const ICON={papers:'<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>',diagr
 const icon=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const RES=[['papers','Past papers','Papers and mark schemes, 2017 to 2025'],['diagrams','Diagrams','Every graph, explained'],['glossary','Glossary','Definitions A to Z'],['practice','Practice questions','Questions and knowledge checks'],['revise','Revision tools','Flashcards and weak areas'],['exam','Exam preparation','Papers and technique'],['evaluation','Evaluation','Ideas for top marks'],['calcs','Calculations','Maths skills worked'],['examples','Examples','Real-world cases'],['connections','Connections','Links across themes'],['tracker','Spec tracker','Every requirement']];
 
+const TABS=['papers','diagrams','glossary'];
 function nav(a,b){const theme=a=='theme'?+b:a=='spec'&&byCode[b]?byCode[b].theme:0,area=AREAS[a]?a:theme?areaOf(theme):'';
- const res=RES.some(x=>x[0]==a)||a=='diagram';
+ const tab=a=='paper'?'papers':a=='diagram'?'diagrams':a;
+ const rest=RES.filter(x=>!TABS.includes(x[0]));
  const drop=(label,on,items,wide)=>`<div class="drop"><button type="button" class="${on?'on':''}" aria-expanded="false">${label}</button><div class="menu${wide?' wide':''}">${items}</div></div>`;
- return `<a href="#/" class="${a?'':'on'}">Home</a>`+Object.entries(AREAS).map(([k,x])=>drop(x.name,area==k,`<a href="#/${k}">${x.name} overview<small>Theme ${x.themes[0]} is Year 1, Theme ${x.themes[1]} is Year 2</small></a>`+x.themes.map(t=>`<a href="#/theme/${t}" class="${theme==t?'on':''}">Theme ${t} · ${yr(t)}<small>${esc(SP.themes[t])}</small></a>`).join(''))).join('')+drop('Resources',res,RES.map(([h,t,d])=>`<a href="#/${h}" class="${a==h?'on':''}">${t}<small>${d}</small></a>`).join(''),1)}
+ return Object.entries(AREAS).map(([k,x])=>drop(x.name,area==k,x.themes.map(t=>`<a href="#/theme/${t}" class="${theme==t?'on':''}">Theme ${t} · ${yr(t)}<small>${esc(SP.themes[t])}</small></a>`).join(''))).join('')
+ +TABS.map(h=>`<a href="#/${h}" class="${tab==h?'on':''}">${RES.find(x=>x[0]==h)[1]}</a>`).join('')
+ +drop('Resources',rest.some(x=>x[0]==a),rest.map(([h,t,d])=>`<a href="#/${h}" class="${a==h?'on':''}">${t}<small>${d}</small></a>`).join(''),1)}
 
 // breadcrumb trail with a button back to the parent page
 function trail(a,b){if(!a)return '';let p=[['#/','Home']],here;
@@ -38,23 +42,35 @@ function trail(a,b){if(!a)return '';let p=[['#/','Home']],here;
  if(AREAS[a])here=AREAS[a].name;
  else if(a=='theme'){area(b);here='Theme '+b}
  else if(a=='spec'&&byCode[b]){const s=byCode[b];theme(s.theme);p.push([`#/theme/${s.theme}/${s.topic}`,`${s.topic} ${SP.topics[s.topic]}`]);here=b}
- else if(a=='papers'&&b){p.push(['#/papers','Past papers']);here=b.replace('-',' Paper ')}
+ else if(a=='papers'&&b){p.push(['#/papers','Past papers']);here=b=='questions'?'Find a question':b.replace('-',' Paper ')}
+ else if(a=='paper'){p.push(['#/papers','Past papers']);here=b.replace('-',' Paper ')}
  else if(a=='diagram'){p.push(['#/diagrams','Diagrams']);here=(ECON_DIAGRAMS.find(x=>x.id==b)||{}).title||'Diagram'}
  else here=a=='search'?'Search':(RES.find(x=>x[0]==a)||[0,'Page'])[1];
  const up=p[p.length-1];
  return `<nav class="trail" aria-label="Breadcrumb"><a class="back" href="${up[0]}">← Back to ${esc(up[1])}</a><ol>${p.map(([h,t])=>`<li><a href="${h}">${esc(t)}</a></li>`).join('')}<li aria-current="page">${esc(here)}</li></ol></nav>`}
 
 const PQ=window.ECON_PAPERS||[],YEARS=[...new Set(PQ.map(q=>q.y))],PNAME={1:'Markets and business behaviour',2:'The national and global economy',3:'Microeconomics and macroeconomics'};
-const pdf=(y,p,ms)=>C.pdfs===false?'':`<a class="pill" href="assets/papers/${y}-p${p}${ms?'-ms':''}.pdf" target="_blank" rel="noopener">${ms?'Mark scheme':'Question paper'}</a>`;
+const pdf=(y,p,ms)=>`<a class="pill" href="#/paper/${y}-${p}${ms?'/ms':''}">${ms?'Mark scheme':'Question paper'}</a>`;
+const pdfFile=(y,p,ms)=>`assets/papers/${y}-p${p}${ms?'-ms':''}.pdf`;
 const pts=l=>`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 const pqCard=q=>`<details class="pq" data-y="${q.y}" data-p="${q.p}" data-m="${q.m}"><summary><span class="pqmeta"><span class="marks">${q.m} marks</span>${q.y} · Paper ${q.p} · Q${q.n}</span><span class="pqq">${esc(q.q)}</span></summary><div class="pqbody">${q.b.length?`<h4>${q.e.length?'Points the mark scheme credits':'Mark scheme points'}</h4>${pts(q.b)}`:''}${q.e.length?`<h4>Evaluation points</h4>${pts(q.e)}`:''}${q.b.length||q.e.length?'':'<p class="mute">This answer is a diagram or calculation: see the mark scheme.</p>'}<p class="small mute">Indicative content, not a full or model answer. Check any figure or diagram in the paper itself.</p><div class="pills">${pdf(q.y,q.p)}${pdf(q.y,q.p,1)}${q.c.map(c=>`<a class="pill code" href="#/spec/${c}">${c} ${esc(byCode[c].title)}</a>`).join('')}</div></div></details>`;
 const seg=(name,label,opts)=>`<div class="seg" role="group" aria-label="${label}" data-f="${name}"><button type="button" class="on" data-v="">All ${label.toLowerCase()}</button>${opts.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`;
 const V={};
+const paperTabs=on=>`<nav class="pills picker" aria-label="Past paper views">${[['papers','Papers'],['papers/questions','Find a question by topic']].map(([h,t])=>`<a class="pill${on==h?' on':''}" href="#/${h}">${t}</a>`).join('')}</nav>`;
 V.papers=id=>{const m=/^(\d{4})-([123])$/.exec(id||'');
- if(m){const y=+m[1],p=+m[2],qs=PQ.filter(q=>q.y==y&&q.p==p);return `<h1>${y} Paper ${p}</h1><p class="lead">${PNAME[p]}. ${qs.length} written questions with mark scheme points.</p><div class="pills">${pdf(y,p)}${pdf(y,p,1)}</div>${qs.map(pqCard).join('')}`}
- return `<h1>Past papers and mark schemes</h1><p class="lead">Edexcel 9EC0, ${YEARS.at(-1)} to ${YEARS[0]}: ${YEARS.length*3} papers, their mark schemes and ${PQ.length} written questions linked to the topics they test. Multiple-choice questions are in the papers only.${C.pdfs===false?' This online preview does not carry the PDFs themselves.':''}</p>
- <div class="paperyears">${YEARS.map(y=>`<section class="card"><h2>${y}</h2>${[1,2,3].map(p=>`<div class="paperrow"><a class="pill primary" href="#/papers/${y}-${p}">Paper ${p}</a>${pdf(y,p)}${pdf(y,p,1)}</div>`).join('')}</section>`).join('')}</div>
- <h2 id="allq">Find a question</h2>${seg('p','Papers',[1,2,3].map(p=>[p,'Paper '+p]))}${seg('m','Marks',[4,5,8,10,12,15,25].map(x=>[x,x]))}${seg('y','Years',YEARS.map(y=>[y,y]))}<div class="row"><input id="pqs" type="search" placeholder="Search questions, e.g. tariff" aria-label="Search past-paper questions" style="max-width:340px"><span class="small mute" id="pqn" aria-live="polite"></span></div><div id="pql">${PQ.map(pqCard).join('')}</div>`};
+ if(m){const y=+m[1],p=+m[2],qs=PQ.filter(q=>q.y==y&&q.p==p);return `<h1>${y} Paper ${p}: questions and mark points</h1><p class="lead">${PNAME[p]}. ${qs.length} written questions.</p><div class="pills">${pdf(y,p)}${pdf(y,p,1)}</div>${qs.map(pqCard).join('')}`}
+ if(id=='questions')return `<h1>Past papers</h1>${paperTabs('papers/questions')}<p class="lead">${PQ.length} written questions from ${YEARS.at(-1)} to ${YEARS[0]}, filtered by paper, marks, year or words.</p>${seg('p','Papers',[1,2,3].map(p=>[p,'Paper '+p]))}${seg('m','Marks',[4,5,8,10,12,15,25].map(x=>[x,x]))}${seg('y','Years',YEARS.map(y=>[y,y]))}<div class="row"><input id="pqs" type="search" placeholder="Search questions, e.g. tariff" aria-label="Search past-paper questions" style="max-width:340px"><span class="small mute" id="pqn" aria-live="polite"></span></div><div id="pql">${PQ.map(pqCard).join('')}</div>`;
+ return `<h1>Past papers</h1>${paperTabs('papers')}<p class="lead">Edexcel 9EC0, ${YEARS.at(-1)} to ${YEARS[0]}. Open any question paper or mark scheme and scroll through it here.</p>
+ <div class="paperyears">${YEARS.map(y=>`<section class="card"><h2>${y}</h2>${[1,2,3].map(p=>`<div class="paperrow"><b>Paper ${p}</b>${pdf(y,p)}${pdf(y,p,1)}</div>`).join('')}</section>`).join('')}</div>`};
+V.paper=(id,kind)=>{const m=/^(\d{4})-([123])$/.exec(id||'');if(!m||!YEARS.includes(+m[1]))return V.nf();const y=+m[1],p=+m[2],ms=kind=='ms',h=`#/paper/${id}`;
+ return `<div class="viewhead"><h1>${y} Paper ${p}</h1><p class="small mute">${PNAME[p]} · <span id="pdfn"></span></p></div>
+ <div class="viewbar"><div class="seg" role="group" aria-label="Document"><a class="${ms?'':'on'}" href="${h}">Question paper</a><a class="${ms?'on':''}" href="${h}/ms">Mark scheme</a></div>
+ <div class="seg" role="group" aria-label="Paper number">${[1,2,3].map(n=>`<a class="${n==p?'on':''}" href="#/paper/${y}-${n}${ms?'/ms':''}">Paper ${n}</a>`).join('')}</div>
+ <select id="pyear" aria-label="Year">${YEARS.map(n=>`<option${n==y?' selected':''}>${n}</option>`).join('')}</select>
+ <div class="seg" role="group" aria-label="Zoom"><button type="button" data-zoom="-1" aria-label="Zoom out">−</button><button type="button" data-zoom="1" aria-label="Zoom in">+</button></div>
+ <a class="pill" href="#/papers/${id}">Questions and mark points</a><a class="pill" href="${pdfFile(y,p,ms)}" target="_blank" rel="noopener">Open PDF in new tab</a></div>
+ <div id="pdfbox" class="pdfbox" tabindex="0" aria-label="${y} Paper ${p} ${ms?'mark scheme':'question paper'}"></div>`};
+let zoom=1;
 function pqFilter(){const f=Object.fromEntries([...document.querySelectorAll('.seg')].map(s=>[s.dataset.f,s.querySelector('.on').dataset.v])),t=$('#pqs').value.toLowerCase().trim();let n=0;
  document.querySelectorAll('#pql>.pq').forEach(d=>{d.hidden=Object.entries(f).some(([k,v])=>v&&d.dataset[k]!=v)||!d.textContent.toLowerCase().includes(t);if(!d.hidden)n++});$('#pqn').textContent=n+' questions'}
 const MOTIF={micro:'<svg class="motif" viewBox="0 0 400 120" aria-hidden="true"><path class="soft" d="M20 30H380M20 60H380M20 90H380"/><path d="M30 6V108H370"/><path d="M80 18C150 62 230 86 330 96"/><path d="M80 98C170 90 250 66 330 16"/><path class="soft" d="M204 68V108M30 68H204"/><circle cx="204" cy="69" r="4"/><text x="338" y="99">D</text><text x="338" y="20">S</text></svg>',
@@ -144,9 +160,12 @@ function glFill(sel){sel=sel?decodeURIComponent(sel):'';const q=$('#gq').value.t
  $('#gl').innerHTML=ECON_GLOSSARY.filter(g=>(!t||g.specs.some(x=>x.startsWith(t)))&&(q?(g.term+g.def+g.explain).toLowerCase().includes(q):!sel||g.term==sel)).sort((a,b)=>a.term.localeCompare(b.term)).map(g=>{const L=g.term[0].toUpperCase(),h=L!=last?`<h2>${L}</h2>`:'';last=L;
  return h+`<div class="def theme-${g.theme}"><b>${esc(g.term)}</b> <span class="tag">${g.specs.join(', ')}</span><span class="tag ${g.extra?'extra':'core'}">${g.extra?'Additional':'Core'}</span><p>${esc(g.def)}</p>${g.formula?`<p><b>Formula:</b> ${esc(g.formula)}</p>`:''}<p><b>In plain English:</b> ${esc(g.explain)}</p><p><b>Example:</b> ${esc(g.example)}</p>${g.vs&&g.vs!='—'?`<p><b>Do not confuse:</b> ${esc(g.vs)}</p>`:''}<p class="small">${g.exam&&g.exam!='—'?`<b>Exam tip:</b> ${esc(g.exam)} · `:''}${g.pages.map(p=>`<a href="#/spec/${p}">Go to ${p}</a>`).join(' ')}</p></div>`}).join('')+(sel&&!q?'<p><a href="#/glossary">Show all terms</a></p>':'')||'<p class="mute">No terms match.</p>'}
 
-V.diagrams=()=>{const D=ECON_DIAGRAMS;return `<h1>Diagram library</h1><p class="lead">${D.length} diagrams inventoried from the specification, past papers and mark schemes. Each diagram page follows the same 11-part template. All diagrams are static and fully drawn; more are added theme by theme.</p>
- <div class="row"><label>Theme <select id="dt"><option value="">All</option>${[1,2,3,4].map(t=>`<option>${t}</option>`).join('')}</select></label><input id="dq" placeholder="Search diagrams" aria-label="Search diagrams"></div><div id="dl" class="grid" style="margin-top:14px"></div>`};
-function dlFill(){const t=$('#dt').value,q=$('#dq').value.toLowerCase();$('#dl').innerHTML=ECON_DIAGRAMS.filter(d=>(!t||d.theme==t)&&(!q||d.title.toLowerCase().includes(q))).map(d=>`<a class="card tcard" ${tcol(d.theme)} href="#/diagram/${d.id}"><b>${esc(d.title)}</b><p class="small mute">Theme ${d.theme} · ${d.specs.join(', ')}</p><span class="tag">${d.engine?'Drawn':'Planned'}</span></a>`).join('')}
+V.diagrams=()=>`<h1>Diagrams</h1><p class="lead">${ECON_DIAGRAMS.length} diagrams, each fully drawn with every line explained. Pick a theme or search.</p>
+ <div class="seg" id="dt" role="group" aria-label="Theme"><button type="button" class="on" data-v="">All themes</button>${[1,2,3,4].map(t=>`<button type="button" data-v="${t}">Theme ${t} · ${yr(t)}</button>`).join('')}</div>
+ <div class="row"><input id="dq" type="search" placeholder="Search diagrams, e.g. tariff" aria-label="Search diagrams" style="max-width:340px"><span class="small mute" id="dn" aria-live="polite"></span></div><div id="dl"></div>`;
+function dlFill(){const t=$('#dt .on').dataset.v,q=$('#dq').value.toLowerCase().trim();let n=0;
+ $('#dl').innerHTML=Object.keys(SP.topics).filter(k=>!t||k[0]==t).map(k=>{const l=ECON_DIAGRAMS.filter(d=>(d.specs[0]||'').startsWith(k+'.')&&(!q||d.title.toLowerCase().includes(q)));n+=l.length;return l.length?`<section ${tcol(k[0])}><div class="topic-head"><span>${k}</span><h2>${esc(SP.topics[k])}</h2></div><div class="dpills">${l.map(d=>`<a class="dpill" href="#/diagram/${d.id}">${esc(d.title)}</a>`).join('')}</div></section>`:''}).join('')||'<p class="mute">No diagrams match.</p>';
+ $('#dn').textContent=n+' shown'}
 const DSEC=['Purpose','Construction','Curve explanations','Shifts and movements','Economic mechanism','Consequences','Assumptions','Limitations','Examination application','Evaluation','Common mistakes'];
 V.diagram=id=>{const d=ECON_DIAGRAMS.find(x=>x.id==id);if(!d)return V.nf();const c=(window.ECON_DIAGRAM_TEXT||{})[id]||{};
  return `<div class="theme-${d.theme}"><h1>${esc(d.title)}</h1><p class="small mute">Specification: ${d.specs.map(s=>`<a href="#/spec/${s}">${s}</a>`).join(', ')}</p>
@@ -187,18 +206,20 @@ V.nf=()=>'<h1>Not found</h1><p><a href="#/">Home</a></p>';
 function closeNav(){$('#nav').classList.remove('open');$('#menubtn').setAttribute('aria-expanded',false);document.querySelectorAll('.drop>button').forEach(x=>x.setAttribute('aria-expanded',false))}
 function route(){const h=location.hash.replace(/^#\/?/,''),[a,b,c]=h.split('/').map(decodeURIComponent);
  $('#nav').innerHTML=nav(a,b);closeNav();let html;
- const f={'':V.home,micro:V.micro,macro:V.macro,practice:V.practice,theme:()=>V.theme(b),spec:()=>V.spec(b),tracker:V.tracker,glossary:()=>V.glossary(b),diagrams:V.diagrams,diagram:()=>V.diagram(b),examples:V.examples,calcs:V.calcs,exam:V.exam,evaluation:V.evaluation,connections:()=>V.connections(b),revise:V.revise,papers:()=>V.papers(b),search:()=>V.search(h.slice(7))}[a||''];
- html=(f||V.nf)();if(!['','micro','macro','theme','spec','practice'].includes(a||''))html=`<div class="page${['exam','papers','connections','evaluation','glossary','examples','diagram','search'].includes(a)?' read':''}">${html}</div>`;
+ const f={'':V.home,micro:V.micro,macro:V.macro,practice:V.practice,theme:()=>V.theme(b),spec:()=>V.spec(b),tracker:V.tracker,glossary:()=>V.glossary(b),diagrams:V.diagrams,diagram:()=>V.diagram(b),examples:V.examples,calcs:V.calcs,exam:V.exam,evaluation:V.evaluation,connections:()=>V.connections(b),revise:V.revise,papers:()=>V.papers(b),paper:()=>V.paper(b,c),search:()=>V.search(h.slice(7))}[a||''];
+ html=(f||V.nf)();if(!['','micro','macro','theme','spec','practice'].includes(a||''))html=`<div class="page${['exam','connections','evaluation','glossary','examples','diagram','search'].includes(a)?' read':''}">${html}</div>`;
  const app=$('#app');app.innerHTML=trail(a,b)+html;window.scrollTo(0,0);mount();dress();
  app.classList.remove('enter');if(a!='diagram'&&!app.querySelector('[data-dg]')){void app.offsetWidth;app.classList.add('enter')}
  if(a=='theme'&&c)document.getElementById('topic-'+c)?.scrollIntoView({behavior:'instant'});
- if(a=='papers'&&!b){$('#pqs').oninput=pqFilter;document.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{x.parentElement.querySelector('.on').classList.remove('on');x.classList.add('on');pqFilter()});pqFilter()}
+ ECON_VIEWER.stop();
+ if(a=='paper'&&$('#pdfbox')){const url=pdfFile(...b.split('-'),c=='ms'),show=()=>ECON_VIEWER.open($('#pdfbox'),url,zoom);show();$('#pyear').onchange=e=>location.hash=`#/paper/${e.target.value}-${b.split('-')[1]}${c=='ms'?'/ms':''}`;document.querySelectorAll('[data-zoom]').forEach(x=>x.onclick=()=>{zoom=Math.min(2,Math.max(.5,zoom+.25*x.dataset.zoom));show()})}
+ if(a=='papers'&&b=='questions'){$('#pqs').oninput=pqFilter;document.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{x.parentElement.querySelector('.on').classList.remove('on');x.classList.add('on');pqFilter()});pqFilter()}
  if(a=='practice'){const g=()=>{const t=$('#pt').value,q=$('#pq').value.toLowerCase();document.querySelectorAll('.pset').forEach(d=>d.hidden=!!(t&&d.dataset.t!=t)||!d.textContent.toLowerCase().includes(q))};$('#pt').onchange=$('#pq').oninput=g}
  if(a=='examples'&&$('#xq'))$('#xq').oninput=()=>{const q=$('#xq').value.toLowerCase();document.querySelectorAll('#xl>details').forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(q))};document.title=a?C.name+' – '+(document.querySelector('#app h1')?.textContent||a):C.name;
  if(a=='tracker'){['ft','fs','fq'].forEach(i=>$('#'+i).oninput=trackerFill);trackerFill()}
  if(a=='glossary'){$('#gq').oninput=$('#gt').onchange=()=>glFill();glFill(b);}
  if(a=='evaluation'){const f=()=>{const q=$('#eq').value.toLowerCase().trim();let n=0;document.querySelectorAll('#evlist>section').forEach(s=>{let m=0;s.querySelectorAll('details').forEach(d=>{d.hidden=!d.textContent.toLowerCase().includes(q);if(!d.hidden)m++});s.hidden=!m;n+=m});$('#ec').textContent=n+' shown'};$('#eq').oninput=f;f()}
- if(a=='diagrams'){['dt','dq'].forEach(i=>$('#'+i).oninput=dlFill);dlFill()}
+ if(a=='diagrams'){$('#dq').oninput=dlFill;document.querySelectorAll('#dt button').forEach(x=>x.onclick=()=>{$('#dt .on').classList.remove('on');x.classList.add('on');dlFill()});dlFill()}
  if(a=='diagram'){const d=ECON_DIAGRAMS.find(x=>x.id==b);if(d&&d.engine&&ECON_ENGINES[d.engine])ECON_ENGINES[d.engine]($('#dg'),d)}
  if(a=='revise'){const pick=x=>x[Math.floor(Math.random()*x.length)],ok=t=>!$('#rt').value||t==$('#rt').value,show=(q,ans,code)=>{$('#card').innerHTML=`<p><b>${esc(q)}</b></p><details><summary>Show answer</summary><p>${esc(ans)}</p><a href="#/spec/${code}">${code}</a></details>`};$('#fc').onclick=()=>{const g=pick(ECON_GLOSSARY.filter(g=>ok(g.theme)));show(g.term,g.def,g.specs[0])};$('#kc').onclick=()=>{const q=pick(Object.entries(CONTENT).filter(([k])=>ok(k[0])).flatMap(([k,c])=>c.checks.map(x=>[...x,k])));show(q[0],q[1],q[2])};$('#exp').onclick=()=>{$('#io').innerHTML='<textarea style="width:100%;height:90px" id="ta" aria-label="Progress data"></textarea><div class="row"><button id="imp">Import pasted data</button></div>';$('#ta').value=ST.export();$('#imp').onclick=()=>{try{ST.import($('#ta').value);route()}catch(e){$('#ta').value='Invalid data'}}};let armed=0;$('#rst').onclick=e=>{if(!armed){armed=1;e.target.textContent='Click again to confirm reset'}else{ST.reset();route()}}}
  if(a=='spec'&&b&&location.hash.includes('#r-')){}
