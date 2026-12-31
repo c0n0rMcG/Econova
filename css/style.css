@@ -328,3 +328,4 @@ details.pq{background:var(--card);border:1px solid var(--line);border-radius:18p
 .dpill:hover{translate:0 -2px;border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card))}.dpill:active{scale:.97}
 @media (prefers-reduced-motion:reduce){.dpill{transition:none}}
 @media(min-width:1121px){nav.main .drop:last-child .menu{left:auto;right:0}}
+.deeper{margin:10px 0}.deeper summary{cursor:pointer;font-weight:650;color:var(--accent)}
