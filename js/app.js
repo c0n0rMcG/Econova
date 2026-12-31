@@ -56,7 +56,7 @@ const pqCard=q=>`<details class="pq" data-y="${q.y}" data-p="${q.p}" data-m="${q
 const seg=(name,label,opts)=>`<div class="seg" role="group" aria-label="${label}" data-f="${name}"><button type="button" class="on" data-v="">All ${label.toLowerCase()}</button>${opts.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('')}</div>`;
 const V={};
 const weakLink=k=>{const x=byCode[k];return `<div class="small"><a href="${x?'#/spec/'+k:`#/theme/${k[0]}/${k}`}">${k} ${esc(x?x.title:SP.topics[k]||'')}</a></div>`};
-const PAPERS=[['p1','Paper 1','Microeconomics'],['p2','Paper 2','Macroeconomics'],['p3','Paper 3','Micro & Macro (synoptic)']];
+const PAPERS=[['p1','Paper 1','Microeconomics'],['p2','Paper 2','Macroeconomics'],['p3','Paper 3','Micro & Macro']];
 const examTime=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?new Date(+m[1],m[2]-1,+m[3],9):null};
 const niceDate=d=>examTime(d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
 // counts down to 9am on the chosen day
@@ -111,8 +111,9 @@ function pqFilter(){const f=Object.fromEntries([...document.querySelectorAll('.s
 const MOTIF={micro:'<svg class="motif" viewBox="0 0 400 120" aria-hidden="true"><path class="soft" d="M20 30H380M20 60H380M20 90H380"/><path d="M30 6V108H370"/><path d="M80 18C150 62 230 86 330 96"/><path d="M80 98C170 90 250 66 330 16"/><path class="soft" d="M204 68V108M30 68H204"/><circle cx="204" cy="69" r="4"/><text x="338" y="99">D</text><text x="338" y="20">S</text></svg>',
  macro:'<svg class="motif" viewBox="0 0 400 120" aria-hidden="true"><path class="soft" d="M20 30H380M20 60H380M20 90H380"/><path d="M30 6V108H370"/><path d="M70 98C190 96 250 84 270 12"/><path d="M90 20C160 66 240 90 340 98"/><path d="M290 12V108" stroke-dasharray="6 6"/><text x="346" y="101">AD</text><text x="240" y="18">AS</text><text x="296" y="20">LRAS</text></svg>'};
 V.home=()=>{const vis=ST.visited(),weak=ST.weak();
- return `${finals()}<section class="hero"><div class="logoplate"><img class="logoimg onlight" src="${C.logo}" alt="Econova" width="1201" height="339"><img class="logoimg ondark" src="${C.logoDark}" alt="Econova" width="1201" height="339"></div><h1>${esc(C.tagline)}</h1><div class="board">${esc(C.board)} Economics A · 9EC0</div></section>
+ return `<section class="hero"><div class="logoplate"><img class="logoimg onlight" src="${C.logo}" alt="Econova" width="1201" height="339"><img class="logoimg ondark" src="${C.logoDark}" alt="Econova" width="1201" height="339"></div><h1>${esc(C.tagline)}</h1><div class="board">${esc(C.board)} Economics A · 9EC0</div></section>
  <div class="doors">${Object.entries(AREAS).map(([k,x])=>`<a class="door ${k}" href="#/${k}"><h2>${x.name}</h2>${MOTIF[k]}<div class="years">${x.themes.map(t=>`<span><em class="yr y${t<3?1:2}">${yr(t)}</em><span><b>Theme ${t}</b> ${esc(SP.themes[t])}</span></span>`).join('')}</div>${testCard(k)}<span class="go"><span>Explore ${x.name.toLowerCase()}</span><span aria-hidden="true">→</span></span></a>`).join('')}</div>
+ ${finals()}
  <section class="explore"><h2>Explore More</h2><div class="pills">${RES.map(([h,t])=>`<a class="pill" href="#/${h}">${icon(h)}${t}</a>`).join('')}</div></section>
  <section class="dash"><h2>Your progress</h2><div class="grid"><div class="card"><b>Your confidence</b>${bar(rated(reqs))}<p class="small mute">${rated(reqs)}% of the course rated OK or confident. <a href="#/revise">Review</a></p></div>
  <div class="card"><b>Recently visited</b>${vis.length?vis.map(c=>`<div><a href="#/spec/${c}">${c} ${esc(byCode[c]?.title||'')}</a></div>`).join(''):'<p class="mute small">Nothing yet.</p>'}</div>

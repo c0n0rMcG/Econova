@@ -345,7 +345,7 @@ dialog#auth::backdrop{background:rgba(10,14,35,.6)}
 #auth .linkbtn{border:0;background:none;color:var(--accent);padding:4px 0;font:600 .85rem var(--font);cursor:pointer;display:block}
 #authmsg{margin:0 0 10px;font-size:.88rem}#authmsg:empty{display:none}.bad{color:var(--red)}.ok{color:var(--accent)}
 .datef{display:block;font-weight:600;font-size:.9rem;margin-bottom:12px}.dates{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.finals{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));max-width:1080px;margin:0 auto 22px;text-align:center}
+.finals{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));max-width:1080px;margin:22px auto;text-align:center}
 .final h2{margin:.2em 0 .6em;font-size:1.15rem}.final{border-top:4px solid var(--micro)}.final.p2{border-top-color:var(--macro)}.final.p3{border-top-color:var(--red)}
 .cd{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.cd span{display:flex;flex-direction:column;align-items:center;min-width:52px}
 .cd b{font:650 2.3rem/1.1 var(--serif);color:var(--ink);font-variant-numeric:tabular-nums}.cd small{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
