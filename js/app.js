@@ -147,7 +147,7 @@ V.spec=code=>{const s=byCode[code];if(!s)return V.nf();ST.visit(code);const c=CO
  if(c&&c.article){const toc=[];let n=0;
   const art=c.article.replace(/<(h2|h3)([^>]*)>(.*?)<\/\1>/g,(m,tag,at,txt)=>{const id='h'+(n++),r=/data-req="(\w)"/.exec(at);toc.push(`<a class="toc-${tag}" data-jump="${r?'s-'+r[1]:id}">${txt}</a>`);return `<${tag} id="${r?'s-'+r[1]:id}">${txt}</${tag}>`});
   const qs=(window.ECON_QUESTIONS||{})[code]||[],ex=ECON_EXAMPLES.filter(x=>x.specs.includes(code));
-  body=`<nav class="card toc"><b>On this page</b>${past.length?'<a data-jump="pastq">Past paper questions</a>':''}${toc.join('')}</nav><article class="article">${art}</article>`
+  body=`<details class="card toc" open><summary>On this page</summary>${past.length?'<a data-jump="pastq">Past paper questions</a>':''}${toc.join('')}</details><article class="article">${art}</article>`
   +(past.length?`<h2 id="pastq">Past paper questions</h2><p>${past.length} question${past.length>1?'s':''} from ${YEARS.at(-1)} to ${YEARS[0]} drew on this topic, newest first. Open one to see what the mark scheme credits.</p>${past.map(pqCard).join('')}`:'')
   +(qs.length?`<h2>Exam and practice questions</h2>${qs.map(q=>`<details><summary>${esc(q.q)}</summary><p class="small mute">${esc(q.source)}</p><p><b>Plan:</b> ${esc(q.plan)}</p></details>`).join('')}`:'')
   +(ex.length?`<h2>Case studies with sources</h2>${ex.map(exCard).join('')}`:'')
@@ -274,3 +274,14 @@ document.addEventListener('DOMContentLoaded',()=>{document.title=C.name;$('#foot
  $('#q').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.value.trim())location.hash='#/search/'+encodeURIComponent(e.target.value.trim())});
  window.addEventListener('hashchange',route);route()});
 })();
+
+/* reading aids: collapse contents on small screens, back-to-top */
+(()=>{const mq=matchMedia('(min-width:1180px)');
+const fix=()=>document.querySelectorAll('details.toc').forEach(d=>{if(mq.matches)d.open=true});
+new MutationObserver(()=>{document.querySelectorAll('details.toc:not([data-init])').forEach(d=>{d.dataset.init=1;d.open=mq.matches})}).observe(document.body,{childList:true,subtree:true});
+mq.addEventListener('change',fix);
+document.addEventListener('click',e=>{const a=e.target.closest('details.toc a[data-jump]');if(a&&!mq.matches)a.closest('details').open=false});
+document.addEventListener('click',e=>{if(e.target.closest('summary')&&mq.matches&&e.target.closest('details.toc'))e.preventDefault()});
+const b=document.createElement('button');b.type='button';b.className='totop';b.setAttribute('aria-label','Back to top');b.textContent='\u2191';b.hidden=true;
+b.addEventListener('click',()=>scrollTo({top:0}));document.body.append(b);
+addEventListener('scroll',()=>{b.hidden=scrollY<900},{passive:true});})();
