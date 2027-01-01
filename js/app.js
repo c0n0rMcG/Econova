@@ -71,7 +71,7 @@ const finals=()=>{const l=PAPERS.filter(([k])=>examTime(ST.get('d:'+k)));
 const testCard=k=>{const d=ST.get('d:'+k),note=ST.get('n:'+k);return examTime(d)?`<div class="testcd"><b>Next ${k} test</b>${counter(d)}<span class="small mute">${niceDate(d)}</span>${note?`<span class="note">${esc(note)}</span>`:''}</div>`:''};
 const dateRow=(k,label)=>`<label class="datef"><span>${label}</span><input type="date" data-key="d:${k}" value="${esc(ST.get('d:'+k))}"></label>`;
 V.account=()=>{const AC=window.ECON_ACCOUNT,u=AC.user,n=tally(subs),weak=ST.weak();
- const who=u?`<h2>${esc(u.displayName||'Your account')}</h2><p class="mute">${esc(u.email)}</p><button type="button" class="pill" data-out>Sign out</button>`
+ const who=u?`<h2>${esc(u.displayName||'Your account')}</h2><p class="mute">${esc(u.email)}</p><form id="nameform"><label class="datef"><span>Your name</span><input id="newname" name="newname" value="${esc(u.displayName||'')}" maxlength="40" autocomplete="name" required></label><div class="pills"><button class="pill primary">Save name</button><button type="button" class="pill" data-out>Sign out</button></div><p id="namemsg" class="small" role="status"></p></form>`
   :!AC.enabled?'<h2>Guest</h2><p class="mute">Accounts are not switched on yet. Your ratings and exam dates are saved on this device.</p>'
   :AC.failed?'<h2>Guest</h2><p class="mute">The sign-in service could not be reached. Your ratings and exam dates are saved on this device.</p>'
   :!AC.ready?'<p class="mute">Checking your account…</p>'
@@ -83,8 +83,12 @@ V.account=()=>{const AC=window.ECON_ACCOUNT,u=AC.user,n=tally(subs),weak=ST.weak
  <div class="grid">${[['micro','Microeconomics'],['macro','Macroeconomics']].map(([k,t])=>`<div class="card"><h3>${t} next test</h3>${dateRow(k,'Test date')}<label class="datef"><span>What will this test cover?</span><textarea data-key="n:${k}" rows="3" maxlength="300">${esc(ST.get('n:'+k))}</textarea></label></div>`).join('')}</div>`};
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.key;if(!k)return;ST.set(k,e.target.value);const m=$('#savedmsg');if(m)m.textContent='Saved.'});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-auth]');if(a)ECON_ACCOUNT.open(a.dataset.auth);if(e.target.closest('[data-out]'))ECON_ACCOUNT.signOut()});
+document.addEventListener('submit',async e=>{if(e.target.id!='nameform')return;e.preventDefault();const f=e.target,m=$('#namemsg'),say=(t,ok)=>{m.textContent=t;m.className='small '+(ok?'ok':'bad')};
+ if(!f.newname.value.trim())return say('Type a name.');
+ say('Saving…',true);
+ try{const n=await ECON_ACCOUNT.rename(f.newname.value);f.newname.value=n;f.parentNode.querySelector('h2').textContent=n;say('Name saved.',true)}catch(err){say('Could not save your name. Check your connection and try again.')}});
 // redraw after data changes, without moving the page or interrupting typing
-function rerender(){const el=document.activeElement;if(el&&el.dataset&&el.dataset.key)return;
+function rerender(){const el=document.activeElement;if(el&&(el.id=='newname'||el.dataset&&el.dataset.key))return;
  const [a]=location.hash.replace(/^#\/?/,'').split('/');if(!['','micro','macro','account','tracker','revise','spec'].includes(a))return;
  const y=scrollY,f=el&&el.dataset&&el.dataset.conf?`[data-conf="${el.dataset.conf}"][data-v="${el.dataset.v}"]`:'';
  if(a=='spec'){document.querySelectorAll('[data-conf]').forEach(b=>{const on=ST.conf(b.dataset.conf)==+b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});return}
