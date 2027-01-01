@@ -133,6 +133,11 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"";position:absolute;right:6px;top:.55em;width:6px;height:6px;border:solid var(--mute);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);transition:transform .18s}
 details[open]>summary::after{transform:translateY(3px) rotate(225deg)}
 details[open]>summary{margin-bottom:8px}
+/* line explanations ease open where the browser can animate details; elsewhere they just open */
+.lines{interpolate-size:allow-keywords}
+.lines>ul{margin:0;padding-bottom:4px}
+.lines::details-content{height:0;overflow:clip;opacity:0;transition:height .25s var(--ease),opacity .25s,content-visibility .25s allow-discrete}
+.lines[open]::details-content{height:auto;opacity:1}
 table{border-collapse:separate;border-spacing:0;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-variant-numeric:tabular-nums}
 th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;font-size:.92rem}
 tr>:last-child{border-right:0}table>:last-child>tr:last-child>*{border-bottom:0}
