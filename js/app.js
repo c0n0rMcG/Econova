@@ -16,7 +16,7 @@ const rated=list=>pct(list.filter(r=>ST.rating(r.key)>=2).length,list.length);
 
 const AREAS={micro:{name:'Microeconomics',themes:[1,3],blurb:'How individual markets, firms and workers behave, why markets fail and what governments can do about it.'},
  macro:{name:'Macroeconomics',themes:[2,4],blurb:'How whole economies perform: growth, inflation, jobs, policy, trade, development and finance.'}};
-const yr=t=>+t<3?'Year 1':'Year 2';
+const yr=t=>+t<3?'AS':'A2';
 const areaOf=t=>AREAS.micro.themes.includes(+t)?'micro':'macro';
 const TDESC={1:'How markets allocate resources through demand, supply and prices, how consumers behave, why markets fail and how governments intervene.',
  2:'The main measures of UK economic performance, aggregate demand and supply, growth, and the policies used to meet macroeconomic objectives.',
@@ -27,11 +27,11 @@ const icon=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]
 const RES=[['papers','Past papers','Papers and mark schemes, 2017 to 2025'],['diagrams','Diagrams','Every graph, explained'],['glossary','Glossary','Definitions A to Z'],['practice','Practice questions','Questions and knowledge checks'],['revise','Revision tools','Flashcards and weak areas'],['exam','Exam preparation','Papers and technique'],['evaluation','Evaluation','Ideas for top marks'],['calcs','Calculations','Maths skills worked'],['examples','Examples','Real-world cases'],['connections','Connections','Links across themes'],['tracker','My tracker','Rate your confidence']];
 
 const TABS=['papers','diagrams','glossary'];
-function nav(a,b){$('#acct').classList.toggle('on',a=='account');const theme=a=='theme'?+b:a=='spec'&&byCode[b]?byCode[b].theme:0,area=AREAS[a]?a:theme?areaOf(theme):'';
+function nav(a,b){$('#acct').classList.toggle('on',a=='account');$('#setl').classList.toggle('on',a=='settings');const theme=a=='theme'?+b:a=='spec'&&byCode[b]?byCode[b].theme:0,area=AREAS[a]?a:theme?areaOf(theme):'';
  const tab=a=='paper'?'papers':a=='diagram'?'diagrams':a;
  const rest=RES.filter(x=>!TABS.includes(x[0]));
  const drop=(label,on,items,wide)=>`<div class="drop"><button type="button" class="${on?'on':''}" aria-expanded="false">${label}</button><div class="menu${wide?' wide':''}">${items}</div></div>`;
- return Object.entries(AREAS).map(([k,x])=>drop(x.name,area==k,x.themes.map(t=>`<a href="#/theme/${t}" class="${theme==t?'on':''}">Theme ${t} · ${yr(t)}<small>${esc(SP.themes[t])}</small></a>`).join(''))).join('')
+ return '<label class="navsearch"><span class="sr">Search the site</span><input id="q2" type="search" placeholder="Search" aria-label="Search"></label>'+Object.entries(AREAS).map(([k,x])=>drop(x.name,area==k,x.themes.map(t=>`<a href="#/theme/${t}" class="${theme==t?'on':''}">Theme ${t} · ${yr(t)}<small>${esc(SP.themes[t])}</small></a>`).join(''))).join('')
  +TABS.map(h=>`<a href="#/${h}" class="${tab==h?'on':''}">${RES.find(x=>x[0]==h)[1]}</a>`).join('')
  +drop('Resources',rest.some(x=>x[0]==a),rest.map(([h,t,d])=>`<a href="#/${h}" class="${a==h?'on':''}">${t}<small>${d}</small></a>`).join(''),1)}
 
@@ -44,7 +44,7 @@ function trail(a,b){if(!a)return '';let p=[['#/','Home']],here;
  else if(a=='papers'&&b){p.push(['#/papers','Past papers']);here=b=='questions'?'Find a question':b.replace('-',' Paper ')}
  else if(a=='paper'){p.push(['#/papers','Past papers']);here=b.replace('-',' Paper ')}
  else if(a=='diagram'){p.push(['#/diagrams','Diagrams']);here=(ECON_DIAGRAMS.find(x=>x.id==b)||{}).title||'Diagram'}
- else here=a=='search'?'Search':a=='account'?'Account':(RES.find(x=>x[0]==a)||[0,'Page'])[1];
+ else here=a=='search'?'Search':a=='account'?'Account':a=='settings'?'Settings':(RES.find(x=>x[0]==a)||[0,'Page'])[1];
  const up=p[p.length-1];
  return `<nav class="trail" aria-label="Breadcrumb"><a class="back" href="${up[0]}">← Back to ${esc(up[1])}</a><ol>${p.map(([h,t])=>`<li><a href="${h}">${esc(t)}</a></li>`).join('')}<li aria-current="page">${esc(here)}</li></ol></nav>`}
 
@@ -99,43 +99,73 @@ V.papers=id=>{const m=/^(\d{4})-([123])$/.exec(id||'');
  <div class="paperyears">${YEARS.map(y=>`<section class="card"><h2>${y}</h2>${[1,2,3].map(p=>`<div class="paperrow"><b>Paper ${p}</b>${pdf(y,p)}${pdf(y,p,1)}</div>`).join('')}</section>`).join('')}</div>`};
 V.paper=(id,kind)=>{const m=/^(\d{4})-([123])$/.exec(id||'');if(!m||!YEARS.includes(+m[1]))return V.nf();const y=+m[1],p=+m[2],ms=kind=='ms',h=`#/paper/${id}`;
  return `<div class="viewhead"><h1>${y} Paper ${p}</h1><p class="small mute">${PNAME[p]} · <span id="pdfn"></span></p></div>
- <div class="viewbar"><div class="seg" role="group" aria-label="Document"><a class="${ms?'':'on'}" href="${h}">Question paper</a><a class="${ms?'on':''}" href="${h}/ms">Mark scheme</a></div>
- <div class="seg" role="group" aria-label="Paper number">${[1,2,3].map(n=>`<a class="${n==p?'on':''}" href="#/paper/${y}-${n}${ms?'/ms':''}">Paper ${n}</a>`).join('')}</div>
+ <div class="docswitch" role="group" aria-label="Document"><a class="${ms?'':'on'}" href="${h}"${ms?'':' aria-current="page"'}>Question paper</a><a class="${ms?'on':''}" href="${h}/ms"${ms?' aria-current="page"':''}>Mark scheme</a></div>
+ <div class="viewbar"><div class="seg" role="group" aria-label="Paper number">${[1,2,3].map(n=>`<a class="${n==p?'on':''}" href="#/paper/${y}-${n}${ms?'/ms':''}">Paper ${n}</a>`).join('')}</div>
  <select id="pyear" aria-label="Year">${YEARS.map(n=>`<option${n==y?' selected':''}>${n}</option>`).join('')}</select>
  <div class="seg" role="group" aria-label="Zoom"><button type="button" data-zoom="-1" aria-label="Zoom out">−</button><button type="button" data-zoom="1" aria-label="Zoom in">+</button></div>
- <a class="pill" href="#/papers/${id}">Questions and mark points</a><a class="pill" href="${pdfFile(y,p,ms)}" target="_blank" rel="noopener">Open PDF in new tab</a></div>
+ <span class="pageind" id="pgind" aria-hidden="true"></span><span class="sp"></span>
+ <a class="pill" href="#/papers/${id}">Questions and mark points</a><a class="pill" href="${pdfFile(y,p,ms)}" download>Download</a><a class="pill" href="${pdfFile(y,p,ms)}" target="_blank" rel="noopener">Open in new tab</a></div>
  <div id="pdfbox" class="pdfbox" tabindex="0" aria-label="${y} Paper ${p} ${ms?'mark scheme':'question paper'}"></div>`};
 let zoom=1;
 function pqFilter(){const f=Object.fromEntries([...document.querySelectorAll('.seg')].map(s=>[s.dataset.f,s.querySelector('.on').dataset.v])),t=$('#pqs').value.toLowerCase().trim();let n=0;
  document.querySelectorAll('#pql>.pq').forEach(d=>{d.hidden=Object.entries(f).some(([k,v])=>v&&d.dataset[k]!=v)||!d.textContent.toLowerCase().includes(t);if(!d.hidden)n++});$('#pqn').textContent=n+' questions'}
-const MOTIF={micro:'<svg class="motif" viewBox="0 0 400 120" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path class="soft" d="M20 30H380M20 60H380M20 90H380"/><path d="M30 6V108H370"/><path d="M80 18C150 62 230 86 330 96"/><path d="M80 98C170 90 250 66 330 16"/><path class="soft" d="M204 68V108M30 68H204"/><circle cx="204" cy="69" r="4"/><text x="338" y="99">D</text><text x="338" y="20">S</text></svg>',
- macro:'<svg class="motif" viewBox="0 0 400 120" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path class="soft" d="M20 30H380M20 60H380M20 90H380"/><path d="M30 6V108H370"/><path d="M70 98C190 96 250 84 270 12"/><path d="M90 20C160 66 240 90 340 98"/><path d="M290 12V108" stroke-dasharray="6 6"/><text x="346" y="101">AD</text><text x="240" y="18">AS</text><text x="296" y="20">LRAS</text></svg>'};
+const lvl=(t,solid)=>`<span class="level${+t>2?' a2':''}${solid?' solid':''}">${yr(t)}</span>`;
+// home-page diagrams: standard textbook figures, drawn static. Micro: supply and demand with surplus areas. Macro: AD-AS with LRAS.
+const FIG={
+ micro:'<svg viewBox="0 0 420 236" role="img" aria-label="Supply and demand: equilibrium price P* and quantity Q*, with consumer surplus (CS) and producer surplus (PS)"><polygon class="sh1" points="48,29 220,115 48,115"/><polygon class="sh2" points="48,115 220,115 48,201"/><path class="ax" d="M48 12V206H404"/><path class="gd" d="M48 115H220V206"/><path class="cv c1" d="M48 29L372 191"/><path class="cv c2" d="M48 201L372 39"/><circle class="dot" cx="220" cy="115" r="4.5"/><text x="378" y="195" class="l1">D</text><text x="378" y="43" class="l2">S</text><text x="82" y="94" class="l1">CS</text><text x="82" y="144" class="l2">PS</text><text x="38" y="119" text-anchor="end">P*</text><text x="220" y="223" text-anchor="middle">Q*</text><text x="404" y="228" text-anchor="end">Quantity</text><text transform="translate(16 12) rotate(-90)" text-anchor="end">Price</text></svg>',
+ macro:'<svg viewBox="0 0 420 236" role="img" aria-label="AD-AS model: aggregate demand, short-run aggregate supply and long-run aggregate supply meeting at full-capacity output"><path class="ax" d="M48 12V206H404"/><path class="gd" d="M48 115H216"/><path class="cv c3" d="M216 12V206"/><path class="cv c2" d="M70 188L360 43"/><path class="cv c1" d="M70 42L360 187"/><circle class="dot" cx="216" cy="115" r="4.5"/><text x="366" y="191" class="l1">AD</text><text x="366" y="47" class="l2">SRAS</text><text x="224" y="26" class="l3">LRAS</text><text x="38" y="119" text-anchor="end">PL</text><text x="216" y="223" text-anchor="middle">Yfc</text><text x="404" y="228" text-anchor="end">Real GDP</text><text transform="translate(16 12) rotate(-90)" text-anchor="end">Price level</text></svg>'};
+const daysTo=d=>{const at=examTime(d);return at?Math.ceil((at-Date.now())/864e5):null};
+const dayText=(n,what,d)=>n==null?'':n>0?`<div class="cdline"><strong>${n}</strong><span>${n==1?'day':'days'} until ${what} · ${niceDate(d)}</span></div>`:n==0?`<div class="cdline"><strong>Today</strong><span>${what}. Good luck!</span></div>`:`<p>${what} date has passed (${niceDate(d)}).</p>`;
+// exam information that slides up inside a subject card (always visible on touch screens, which cannot hover)
+function reveal(k){const x=AREAS[k],[pk,pn,pname]=PAPERS[k=='micro'?0:1],d=ST.get('d:'+pk),n=daysTo(d),td=ST.get('d:'+k),tn=daysTo(td);
+ return `<div class="reveal"><div class="rh"><b>${pn}: ${PNAME[+pn.slice(-1)]}</b><span>Themes ${x.themes.join(' and ')}</span></div>
+ ${n!=null?dayText(n,pn,d):`<p>No date set. <a href="#/account">Add your ${pn} date</a> for a countdown here.</p>`}
+ ${tn!=null&&tn>=0?`<p class="small">Next ${x.name.toLowerCase()} test: ${niceDate(td)} (${tn} ${tn==1?'day':'days'})</p>`:''}
+ <ul>${x.themes.map(t=>`<li><b>T${t}</b><span>${topicsOf(t).map(c=>esc(SP.topics[c])).join(' · ')}</span></li>`).join('')}</ul>
+ <p class="small">Paper 3 assesses ${k=='micro'?'these themes alongside macroeconomics':'these themes alongside microeconomics'}.</p></div>`}
+const door=k=>{const x=AREAS[k],pn=k=='micro'?1:2;
+ return `<article class="door ${k}"><div class="top"><span class="kicker">Paper ${pn}</span><span class="paper">Themes ${x.themes.join(' · ')}</span></div>
+ <h2><a href="#/${k}">${x.name}</a></h2><p class="blurb">${x.blurb}</p><div class="fig">${FIG[k]}</div>
+ <div class="themes">${x.themes.map(t=>`<span><b>T${t}</b><em>${esc(SP.themes[t])}</em>${lvl(t)}</span>`).join('')}</div>
+ <div class="go"><span>Explore ${x.name.toLowerCase()}</span><span class="arr" aria-hidden="true">→</span></div>${reveal(k)}</article>`};
 V.home=()=>{const vis=ST.visited(),weak=ST.weak();
- return `<section class="hero"><div class="logoplate"><img class="logoimg onlight" src="${C.logo}" alt="Econova" width="1201" height="339"><img class="logoimg ondark" src="${C.logoDark}" alt="Econova" width="1201" height="339"></div><h1>${esc(C.tagline)}</h1><div class="board">${esc(C.board)} Economics A · 9EC0</div></section>
- <div class="doors">${Object.entries(AREAS).map(([k,x])=>`<a class="door ${k}" href="#/${k}"><h2>${x.name}</h2>${MOTIF[k]}<div class="years">${x.themes.map(t=>`<span><em class="yr y${t<3?1:2}">${yr(t)}</em><span><b>Theme ${t}</b> ${esc(SP.themes[t])}</span></span>`).join('')}</div>${testCard(k)}<span class="go"><span>Explore ${x.name.toLowerCase()}</span><span aria-hidden="true">→</span></span></a>`).join('')}</div>
+ return `<div class="home"><section class="hero"><span class="board">${esc(C.board)} Economics A · 9EC0</span><h1>${esc(C.tagline)}</h1></section>
+ <div class="doors">${Object.keys(AREAS).map(door).join('')}</div>
  ${finals()}
- <section class="explore"><h2>Explore More</h2><div class="pills">${RES.map(([h,t])=>`<a class="pill" href="#/${h}">${icon(h)}${t}</a>`).join('')}</div></section>
+ <section class="explore"><h2>Explore more</h2><div class="pills">${RES.map(([h,t])=>`<a class="pill" href="#/${h}">${icon(h)}${t}</a>`).join('')}</div></section>
  <section class="dash"><h2>Your progress</h2><div class="grid"><div class="card"><b>Your confidence</b>${bar(rated(reqs))}<p class="small mute">${rated(reqs)}% of the course rated OK or confident. <a href="#/revise">Review</a></p></div>
  <div class="card"><b>Recently visited</b>${vis.length?vis.map(c=>`<div><a href="#/spec/${c}">${c} ${esc(byCode[c]?.title||'')}</a></div>`).join(''):'<p class="mute small">Nothing yet.</p>'}</div>
- <div class="card"><b>Recommended revision</b>${weak.length?weak.slice(0,6).map(weakLink).join(''):'<p class="mute small">Topics you rate “Weak” appear here.</p>'}</div></div></section>`};
+ <div class="card"><b>Recommended revision</b>${weak.length?weak.slice(0,6).map(weakLink).join(''):'<p class="mute small">Topics you rate “Weak” appear here.</p>'}</div></div></section></div>`};
 
-const landing=k=>()=>{const x=AREAS[k];return `<div class="page ${k}"><header class="banner"><span class="kicker">Year 1: Theme ${x.themes[0]} · Year 2: Theme ${x.themes[1]}</span><h1>${x.name}</h1><p class="lead">${x.blurb}</p></header>
+const themeRow=t=>{const ts=topicsOf(t),n=subs.filter(s=>s.theme==t).length;
+ return `<section class="themerow${t>2?' a2':''}"><div class="tn"><b>${t}</b><span>Theme</span></div>
+ <div><div class="levelline">${lvl(t,1)}<span>Year ${t<3?1:2} · ${ts.length} topics · ${n} sub-topics</span></div><h2><a href="#/theme/${t}">${esc(SP.themes[t])}</a></h2><p>${TDESC[t]}</p><a class="go-theme" href="#/theme/${t}">Open Theme ${t} <span class="arr" aria-hidden="true">→</span></a></div>
+ <ol class="topicidx" aria-label="Topics in Theme ${t}">${ts.map(k=>`<li><a href="#/theme/${t}/${k}"><b>${k}</b><span>${esc(SP.topics[k])}</span></a></li>`).join('')}</ol></section>`};
+const landing=k=>()=>{const x=AREAS[k];return `<div class="page ${k}"><header class="pagehead"><span class="kicker">Paper ${k=='micro'?1:2} · Themes ${x.themes.join(' and ')}</span><h1>${x.name}</h1><p class="lead">${x.blurb}</p></header>
  ${testCard(k)||'<p class="setdates"><a href="#/account">Set your next test date in Account</a></p>'}
- <div class="duo">${x.themes.map(t=>`<section class="card tcard themecard" ${tcol(t)}><em class="yr y${t<3?1:2}">${yr(t)}</em><h2>Theme ${t}: ${esc(SP.themes[t])}</h2><p>${TDESC[t]}</p><div class="pills">${topicsOf(t).map(k=>`<a class="pill" href="#/theme/${t}/${k}">${k} ${esc(SP.topics[k])}</a>`).join('')}</div><a class="pill primary" href="#/theme/${t}">All Theme ${t} topics <span class="arr" aria-hidden="true">→</span></a></section>`).join('')}</div></div>`};
+ <div class="themelist">${x.themes.map(themeRow).join('')}</div></div>`};
 V.micro=landing('micro');V.macro=landing('macro');
 
-V.theme=t=>{t=+t;if(!SP.themes[t])return V.nf();
- return `<div class="page theme-${t}"><header class="banner"><span class="num" aria-hidden="true">${t}</span><span class="kicker">${AREAS[areaOf(t)].name} · Theme ${t} · ${yr(t)}</span><h1>Theme ${t}: ${esc(SP.themes[t])}</h1><p class="lead">${TDESC[t]}</p></header>
- <nav class="pills picker" aria-label="Themes">${[1,2,3,4].map(n=>`<a class="pill${n==t?' on':''}" href="#/theme/${n}">Theme ${n} <small>${yr(n)}</small></a>`).join('')}</nav>
- <nav class="pills picker" aria-label="Jump to a section">${topicsOf(t).map(k=>`<button type="button" class="pill" data-jump="topic-${k}">${k} ${esc(SP.topics[k])}</button>`).join('')}</nav>
- ${topicsOf(t).map(k=>`<div class="topic-head" id="topic-${k}"><span>${k}</span><h2>${esc(SP.topics[k])}</h2></div><div class="subs">${subs.filter(s=>s.topic==k).map(s=>`<a class="subpill" href="#/spec/${s.code}"><b>${s.code}</b><span>${esc(s.title)}</span><i aria-hidden="true">→</i></a>`).join('')}</div>`).join('')}</div>`};
+V.theme=t=>{t=+t;if(!SP.themes[t])return V.nf();const a2=t>2?' a2':'';
+ return `<div class="page theme-${t}"><header class="themehead${a2}"><span class="tnum" aria-hidden="true">${t}</span><span class="kicker">${lvl(t,1)}${AREAS[areaOf(t)].name} · Year ${t<3?1:2}</span><h1><span class="sr">Theme ${t}: </span>${esc(SP.themes[t])}</h1><p class="lead">${TDESC[t]}</p></header>
+ <nav class="themetabs" aria-label="Themes">${[1,2,3,4].map(n=>`<a class="${n>2?'a2 ':''}${n==t?'on':''}" href="#/theme/${n}"${n==t?' aria-current="page"':''}>Theme ${n} <small>${yr(n)}</small></a>`).join('')}</nav>
+ <div class="syl${a2}">${topicsOf(t).map(k=>{const l=subs.filter(s=>s.topic==k);return `<section class="topic${a2}" id="topic-${k}"><header><b>${k}</b><h2>${esc(SP.topics[k])}</h2><span class="count">${l.length} sub-topics</span></header>
+ <ol class="subl">${l.map(s=>{const r=ST.rating(s.code);return `<li><a href="#/spec/${s.code}"><b>${s.code}</b><span>${esc(s.title)}</span><span class="meta">${r?`<span class="dot r${r}" role="img" aria-label="Your confidence: ${['','Weak','OK','Confident'][r]}" title="${['','Weak','OK','Confident'][r]}"></span>`:''}<i aria-hidden="true">→</i></span></a></li>`}).join('')}</ol></section>`}).join('')}</div></div>`};
 
 V.practice=()=>{const Q=window.ECON_QUESTIONS||{};
  return `<div class="page read"><h1>Practice questions</h1><p class="lead">Every exam-style question and knowledge check on the site, by theme. Answer before opening.</p>
  <div class="row"><label>Theme <select id="pt"><option value="">All</option>${[1,2,3,4].map(t=>`<option>${t}</option>`).join('')}</select></label><input id="pq" type="search" placeholder="Search questions" aria-label="Search questions"></div>
  <div id="pl">${subs.map(s=>{const qs=Q[s.code]||[],ch=(CONTENT[s.code]||{}).checks||[];if(!qs.length&&!ch.length)return '';return `<details class="pset theme-${s.theme}" data-t="${s.theme}"><summary>${s.code} ${esc(s.title)} <span class="tag">${qs.length+ch.length}</span></summary>${qs.length?'<h4>Exam and practice questions</h4>'+qs.map(q=>`<details><summary>${esc(q.q)}</summary><p class="small mute">${esc(q.source)}</p><p><b>Plan:</b> ${esc(q.plan)}</p></details>`).join(''):''}${ch.length?'<h4>Test yourself</h4>'+ch.map(q=>`<details><summary>${q[0]||q.q}</summary><div>${q[1]||q.a}</div></details>`).join(''):''}<p class="small"><a href="#/spec/${s.code}">Go to the lesson</a></p></details>`}).join('')}</div></div>`};
 
-function side(code){const s=byCode[code];return `<details class="side"${innerWidth>900?' open':''}><summary>Theme ${s.theme} contents</summary>${topicsOf(s.theme).map(k=>`<h4>${k} ${esc(SP.topics[k])}</h4>${subs.filter(x=>x.topic==k).map(x=>`<a href="#/spec/${x.code}" class="${x.code==code?'on':''}">${x.code} ${esc(x.title)}</a>`).join('')}`).join('')}</details>`}
+let openTopics=new Set();try{openTopics=new Set(JSON.parse(sessionStorage.getItem('econova.side')||'[]'))}catch(e){}
+function side(code){const s=byCode[code],t=s.theme;openTopics.add(s.topic);
+ return `<button type="button" class="navbtn" data-side aria-controls="side" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Contents <span>${code} ${esc(s.title)}</span></button><div class="scrim" data-side-close></div>
+ <nav class="side" id="side" data-theme="${t}" aria-label="Theme ${t} contents"><div class="side-head"><a href="#/theme/${t}">${lvl(t,1)}Theme ${t} · ${esc(SP.themes[t])}</a><button type="button" class="sclose" data-side-close aria-label="Close contents"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ ${topicsOf(t).map(k=>`<details data-topic="${k}"${openTopics.has(k)?' open':''}${k==s.topic?' class="cur"':''}><summary><b>${k}</b><span>${esc(SP.topics[k])}</span></summary><ol>${subs.filter(x=>x.topic==k).map(x=>`<li><a href="#/spec/${x.code}" title="${x.code} ${esc(x.title)}"${x.code==code?' class="on" aria-current="page"':''}><b>${x.code}</b><span>${esc(x.title)}</span></a></li>`).join('')}</ol></details>`).join('')}</nav>`}
+function setSide(o){const sd=$('#side');if(!sd)return;sd.classList.toggle('open',o);const sc=$('.scrim');if(sc)sc.classList.toggle('open',o);const b=$('.navbtn');if(b)b.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':''}
+document.addEventListener('click',e=>{if(!$('#side'))return;if(e.target.closest('[data-side]'))setSide(!$('#side').classList.contains('open'));else if(e.target.closest('[data-side-close]')||(e.target.closest('#side a')&&$('#side').classList.contains('open')))setSide(false)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')setSide(false)});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('.side details')){d.open?openTopics.add(d.dataset.topic):openTopics.delete(d.dataset.topic);try{sessionStorage.setItem('econova.side',JSON.stringify([...openTopics]))}catch(_){}}},true);
 
 V.spec=code=>{const s=byCode[code];if(!s)return V.nf();ST.visit(code);const c=CONTENT[code],t=s.theme,i=subs.indexOf(s);
  const R=reqs.filter(x=>x.code==code),prev=subs[i-1],next=subs[i+1];
@@ -163,8 +193,8 @@ V.spec=code=>{const s=byCode[code];if(!s)return V.nf();ST.visit(code);const c=CO
   +(c.summary?`<h2>Revision summary</h2><ul>${c.summary.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')
   +(c.checks?`<h2>Knowledge check</h2>${c.checks.map(q=>`<details><summary>${q.q}</summary><div>${q.a}</div></details>`).join('')}`:'')}
  else body=sk('A. Introduction')+sk('B. Definitions')+sk('C. Detailed explanations (what, why, how, theory, assumptions, mechanism, consequences, limitations, applications, connections)')+sk('D. Economic consequences (who gains and loses; short and long run)')+sk('E. Advantages, disadvantages and efficiency')+sk('Evaluation (argument, mechanism, diagram, counter, conditions, judgement)')+sk('Real-world applications')+sk('Exam questions and technique');
- return `<div class="layout theme-${t}">${side(code)}<div class="lesson"><header class="lesson-head"><span class="kicker">${s.topic} ${esc(SP.topics[s.topic])}</span><h1>${s.code} ${esc(s.title)}</h1>
- <div class="pills"><span class="pill year">${yr(t)} · Theme ${t}</span>${past.length?`<button type="button" class="pill" data-jump="pastq">${past.length} past-paper question${past.length>1?'s':''}</button>`:''}</div></header>
+ return `<div class="layout${t>2?' a2':''}">${side(code)}<div class="lesson"><header class="lesson-head"><span class="kicker">${lvl(t,1)}Topic ${s.topic} · ${esc(SP.topics[s.topic])}</span><h1><b>${s.code}</b><span>${esc(s.title)}</span></h1>
+ <div class="pills">${past.length?`<button type="button" class="pill" data-jump="pastq">${past.length} past-paper question${past.length>1?'s':''}</button>`:''}</div></header>
  <div class="myconf"><span>How confident are you in ${code}?</span>${conf(code,code)}</div>
  <details class="reqs"><summary>Specification requirements</summary>${R.map(r=>reqRow(r)).join('')}</details>
  ${body}
@@ -244,15 +274,16 @@ V.search=q=>{q=decodeURIComponent(q||'').toLowerCase();const hit=reqs.filter(r=>
 V.nf=()=>'<h1>Not found</h1><p><a href="#/">Home</a></p>';
 
 function closeNav(){$('#nav').classList.remove('open');$('#menubtn').setAttribute('aria-expanded',false);document.querySelectorAll('.drop>button').forEach(x=>x.setAttribute('aria-expanded',false))}
-function route(){const h=location.hash.replace(/^#\/?/,''),[a,b,c]=h.split('/').map(decodeURIComponent);
+function route(){ECON_VIEWER.stop();const sd0=$('#side'),keep=sd0?{t:sd0.dataset.theme,top:sd0.scrollTop}:null;const h=location.hash.replace(/^#\/?/,''),[a,b,c]=h.split('/').map(decodeURIComponent);
  $('#nav').innerHTML=nav(a,b);closeNav();let html;
- const f={'':V.home,micro:V.micro,macro:V.macro,practice:V.practice,theme:()=>V.theme(b),spec:()=>V.spec(b),tracker:V.tracker,glossary:()=>V.glossary(b),diagrams:V.diagrams,diagram:()=>V.diagram(b),examples:V.examples,calcs:V.calcs,exam:V.exam,evaluation:V.evaluation,connections:()=>V.connections(b),revise:V.revise,account:V.account,papers:()=>V.papers(b),paper:()=>V.paper(b,c),search:()=>V.search(h.slice(7))}[a||''];
+ const f={'':V.home,micro:V.micro,macro:V.macro,practice:V.practice,theme:()=>V.theme(b),spec:()=>V.spec(b),tracker:V.tracker,glossary:()=>V.glossary(b),diagrams:V.diagrams,diagram:()=>V.diagram(b),examples:V.examples,calcs:V.calcs,exam:V.exam,evaluation:V.evaluation,connections:()=>V.connections(b),revise:V.revise,account:V.account,papers:()=>V.papers(b),paper:()=>V.paper(b,c),settings:()=>ECON_SETTINGS.html(),search:()=>V.search(h.slice(7))}[a||''];
  html=(f||V.nf)();if(!['','micro','macro','theme','spec','practice'].includes(a||''))html=`<div class="page${['exam','account','tracker','connections','evaluation','glossary','examples','diagram','search'].includes(a)?' read':''}">${html}</div>`;
- const app=$('#app');app.innerHTML=trail(a,b)+html;window.scrollTo(0,0);mount();dress();
+ const app=$('#app');app.dataset.view=a||'home';app.innerHTML=trail(a,b)+html;window.scrollTo(0,0);mount();dress();
  app.classList.remove('enter');if(a!='diagram'&&!app.querySelector('[data-dg]')){void app.offsetWidth;app.classList.add('enter')}
  if(a=='theme'&&c)document.getElementById('topic-'+c)?.scrollIntoView({behavior:'instant'});
- ECON_VIEWER.stop();
- if(a=='paper'&&$('#pdfbox')){const url=pdfFile(...b.split('-'),c=='ms'),show=()=>ECON_VIEWER.open($('#pdfbox'),url,zoom);show();$('#pyear').onchange=e=>location.hash=`#/paper/${e.target.value}-${b.split('-')[1]}${c=='ms'?'/ms':''}`;document.querySelectorAll('[data-zoom]').forEach(x=>x.onclick=()=>{zoom=Math.min(2,Math.max(.5,zoom+.25*x.dataset.zoom));show()})}
+ if(a=='settings')ECON_SETTINGS.init();
+ {const sd=$('#side');if(sd){if(keep&&keep.t==sd.dataset.theme)sd.scrollTop=keep.top;const on=sd.querySelector('a.on');if(on){const r=on.getBoundingClientRect(),q=sd.getBoundingClientRect();if(r.top<q.top+50||r.bottom>q.bottom-50)sd.scrollTop+=r.top-q.top-q.height/2+r.height/2}}}
+ if(a=='paper'&&$('#pdfbox')){const url=pdfFile(...b.split('-'),c=='ms'),show=()=>ECON_VIEWER.open($('#pdfbox'),url,zoom,{key:b+(c=='ms'?'-ms':'-qp'),group:b});show();$('#pyear').onchange=e=>location.hash=`#/paper/${e.target.value}-${b.split('-')[1]}${c=='ms'?'/ms':''}`;document.querySelectorAll('[data-zoom]').forEach(x=>x.onclick=()=>{zoom=Math.min(2,Math.max(.5,zoom+.25*x.dataset.zoom));show()})}
  if(a=='papers'&&b=='questions'){$('#pqs').oninput=pqFilter;document.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{x.parentElement.querySelector('.on').classList.remove('on');x.classList.add('on');pqFilter()});pqFilter()}
  if(a=='practice'){const g=()=>{const t=$('#pt').value,q=$('#pq').value.toLowerCase();document.querySelectorAll('.pset').forEach(d=>d.hidden=!!(t&&d.dataset.t!=t)||!d.textContent.toLowerCase().includes(q))};$('#pt').onchange=$('#pq').oninput=g}
  if(a=='examples'&&$('#xq'))$('#xq').oninput=()=>{const q=$('#xq').value.toLowerCase();document.querySelectorAll('#xl>details').forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(q))};document.title=a?C.name+' – '+(document.querySelector('#app h1')?.textContent||a):C.name;
@@ -265,13 +296,13 @@ function route(){const h=location.hash.replace(/^#\/?/,''),[a,b,c]=h.split('/').
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-conf]');if(b){const k=b.dataset.conf;ST.set('c:'+k,ST.conf(k)==+b.dataset.v?0:+b.dataset.v);return}
  const t=e.target.closest('[data-track]');if(t){trackTheme=+t.dataset.track;rerender()}});
-document.addEventListener('DOMContentLoaded',()=>{document.title=C.name;$('#foot').innerHTML=`<nav aria-label="Footer">${[['','Home'],['micro','Microeconomics'],['macro','Macroeconomics'],...RES].map(([h,t])=>`<a href="#/${h}">${t}</a>`).join('')}</nav>${esc(C.name)} · ${esc(C.board)} Economics A (9EC0) · Independent study resource, not affiliated with or endorsed by Pearson.`;
+document.addEventListener('DOMContentLoaded',()=>{document.title=C.name;$('#foot').innerHTML=`<nav aria-label="Footer">${[['','Home'],['micro','Microeconomics'],['macro','Macroeconomics'],...RES,['settings','Settings']].map(([h,t])=>`<a href="#/${h}">${t}</a>`).join('')}</nav>${esc(C.name)} · ${esc(C.board)} Economics A (9EC0) · Independent study resource, not affiliated with or endorsed by Pearson.`;
  const nv=$('#nav'),mb=$('#menubtn');mb.onclick=()=>{const o=nv.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
  document.addEventListener('click',e=>{const d=e.target.closest('.drop>button'),open=d&&d.getAttribute('aria-expanded')=='true';
   document.querySelectorAll('.drop>button').forEach(x=>x.setAttribute('aria-expanded',x==d&&!open));
   if(!e.target.closest('header.top'))closeNav();else if(e.target.closest('#nav a')&&e.target.closest('a').getAttribute('href')==location.hash)closeNav()});
  document.addEventListener('keydown',e=>{if(e.key=='Escape')closeNav()});
- $('#q').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.value.trim())location.hash='#/search/'+encodeURIComponent(e.target.value.trim())});
+ document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches&&e.target.matches('#q,#q2')&&e.target.value.trim()){location.hash='#/search/'+encodeURIComponent(e.target.value.trim());e.target.value='';closeNav()}});
  window.addEventListener('hashchange',route);route()});
 })();
 
