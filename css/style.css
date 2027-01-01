@@ -525,3 +525,13 @@ footer nav a{color:var(--ink);text-decoration:none}footer nav a:hover{text-decor
 .lesson-head .kicker .level{margin-right:2px}
 @media(max-width:560px){.themetabs a{flex:1;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 11px;font-size:.85rem}}
 @media(min-width:1181px) and (max-width:1320px){.search input,#q{width:130px}.search input:focus{width:160px}.bar{gap:8px;padding:0 16px}nav.main>a,.drop>button{padding:0 10px}}
+
+/* chains of analysis */
+.chains{margin:1.25rem 0;padding:1rem 1.15rem;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;scroll-margin-top:5rem}
+.chains p{margin:.3rem 0}.chains .chains-head{text-transform:uppercase;letter-spacing:.06em;font-size:.75rem;font-weight:700;color:var(--accent)}
+.chains .chain-title{font-weight:700;margin-top:.8rem}
+.chains ol{list-style:none;margin:.4rem 0;padding:0;counter-reset:link}
+.chains li{counter-increment:link;position:relative;padding:0 0 .7rem 2.2rem;margin:0}
+.chains li::before{content:counter(link);position:absolute;left:0;top:.05rem;width:1.5rem;height:1.5rem;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font-size:.75rem;font-weight:700;display:grid;place-items:center}
+.chains li:not(:last-child)::after{content:"";position:absolute;left:.75rem;top:1.65rem;bottom:.1rem;border-left:1.5px solid var(--accent);opacity:.45}
+.chains .chain-eval{font-size:.92em;color:var(--mute)}
