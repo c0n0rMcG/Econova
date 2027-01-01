@@ -175,7 +175,7 @@ V.spec=code=>{const s=byCode[code];if(!s)return V.nf();ST.visit(code);const c=CO
  const secTags={core:'<span class="tag core">Core specification</span>',extra:'<span class="tag extra">Additional exam-relevant</span>',adv:'<span class="tag adv">Advanced A* extension</span>'};
  let body;
  if(c&&c.article){const toc=[];let n=0;
-  const art=c.article.replace(/<(h2|h3)([^>]*)>(.*?)<\/\1>/g,(m,tag,at,txt)=>{const id='h'+(n++),r=/data-req="(\w)"/.exec(at);toc.push(`<a class="toc-${tag}" data-jump="${r?'s-'+r[1]:id}">${txt}</a>`);return `<${tag} id="${r?'s-'+r[1]:id}">${txt}</${tag}>`});
+  const art=c.article.replace('<aside class="chains">',m=>'<aside id="chains" class="chains">').replace(/<(h2|h3)([^>]*)>(.*?)<\/\1>/g,(m,tag,at,txt)=>{const id='h'+(n++),r=/data-req="(\w)"/.exec(at);toc.push(`<a class="toc-${tag}" data-jump="${r?'s-'+r[1]:id}">${txt}</a>`);return `<${tag} id="${r?'s-'+r[1]:id}">${txt}</${tag}>`});
   const qs=(window.ECON_QUESTIONS||{})[code]||[],ex=ECON_EXAMPLES.filter(x=>x.specs.includes(code));
   body=`<details class="card toc" open><summary>On this page</summary>${past.length?'<a data-jump="pastq">Past paper questions</a>':''}${toc.join('')}</details><article class="article">${art}</article>`
   +(past.length?`<h2 id="pastq">Past paper questions</h2><p>${past.length} question${past.length>1?'s':''} from ${YEARS.at(-1)} to ${YEARS[0]} drew on this topic, newest first. Open one to see what the mark scheme credits.</p>${past.map(pqCard).join('')}`:'')
@@ -194,7 +194,7 @@ V.spec=code=>{const s=byCode[code];if(!s)return V.nf();ST.visit(code);const c=CO
   +(c.checks?`<h2>Knowledge check</h2>${c.checks.map(q=>`<details><summary>${q.q}</summary><div>${q.a}</div></details>`).join('')}`:'')}
  else body=sk('A. Introduction')+sk('B. Definitions')+sk('C. Detailed explanations (what, why, how, theory, assumptions, mechanism, consequences, limitations, applications, connections)')+sk('D. Economic consequences (who gains and loses; short and long run)')+sk('E. Advantages, disadvantages and efficiency')+sk('Evaluation (argument, mechanism, diagram, counter, conditions, judgement)')+sk('Real-world applications')+sk('Exam questions and technique');
  return `<div class="layout${t>2?' a2':''}">${side(code)}<div class="lesson"><header class="lesson-head"><span class="kicker">${lvl(t,1)}Topic ${s.topic} · ${esc(SP.topics[s.topic])}</span><h1><b>${s.code}</b><span>${esc(s.title)}</span></h1>
- <div class="pills">${past.length?`<button type="button" class="pill" data-jump="pastq">${past.length} past-paper question${past.length>1?'s':''}</button>`:''}</div></header>
+ <div class="pills">${c&&c.article&&c.article.includes('class="chains"')?'<button type="button" class="pill" data-jump="chains">Chains of analysis</button>':''}${past.length?`<button type="button" class="pill" data-jump="pastq">${past.length} past-paper question${past.length>1?'s':''}</button>`:''}</div></header>
  <div class="myconf"><span>How confident are you in ${code}?</span>${conf(code,code)}</div>
  <details class="reqs"><summary>Specification requirements</summary>${R.map(r=>reqRow(r)).join('')}</details>
  ${body}
