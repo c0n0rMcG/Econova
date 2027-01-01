@@ -435,6 +435,7 @@ dialog#auth::backdrop{background:rgba(8,12,10,.6)}
 #auth [hidden]{display:none}#auth .pill{width:100%;justify-content:center;margin-bottom:8px}
 #auth .linkbtn{border:0;background:none;color:var(--main-text);padding:4px 0;font:650 .85rem var(--font);cursor:pointer;display:block}
 #authmsg{margin:0 0 10px;font-size:.88rem}#authmsg:empty{display:none}
+.datef #newname{max-width:340px}
 .datef{display:block;font-weight:650;font-size:.9rem;margin-bottom:12px}.dates{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .themeprog{margin-bottom:14px}
 .conf{display:inline-flex;gap:4px;flex:none}.conf button{border-radius:7px;padding:4px 12px;font-size:.8rem;font-weight:650}

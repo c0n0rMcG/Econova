@@ -3,7 +3,7 @@
 const CFG=window.ECON_FIREBASE,ST=ECON_STORE,V='13.5.1',$=s=>document.querySelector(s);
 let auth,db,A,F,unsub,pending={},timer,joining=false;
 const changed=()=>document.dispatchEvent(new CustomEvent('econ:data'));
-const acct=window.ECON_ACCOUNT={enabled:!!CFG,ready:!CFG,failed:false,user:null,status:'',open,signOut};
+const acct=window.ECON_ACCOUNT={enabled:!!CFG,ready:!CFG,failed:false,user:null,status:'',open,rename,signOut};
 
 async function start(){
  const base=`https://www.gstatic.com/firebasejs/${V}/firebase-`;
@@ -29,6 +29,8 @@ function flush(){clearTimeout(timer);const u=acct.user,data=pending;if(!u||!Obje
  return F.setDoc(F.doc(db,'users',u.uid),{data},{merge:true}).catch(e=>{pending=Object.assign(data,pending);throw e})}
 ST.onChange(ch=>{if(acct.user)queue(ch);changed()});
 addEventListener('pagehide',()=>{flush().catch(()=>{})});
+
+async function rename(name){name=name.trim().slice(0,40);if(!name)throw Error('empty');await A.updateProfile(auth.currentUser,{displayName:name});return name}
 
 async function signOut(){
  // wait until the account has the latest changes before clearing this device
