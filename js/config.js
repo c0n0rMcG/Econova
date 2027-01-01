@@ -1,7 +1,7 @@
 // Branding lives here only. Change name/tagline/logo text and nothing else needs touching.
 window.ECON_CONFIG={
  name:"Econova",
- tagline:"Your complete A-Level Economics learning platform.",
+ tagline:"Everything you need for A-Level Economics.",
  logo:"assets/econova-logo.png",
  logoDark:"assets/econova-logo-dark.png",
  board:"Pearson Edexcel",
