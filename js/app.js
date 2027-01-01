@@ -278,8 +278,8 @@ function route(){ECON_VIEWER.stop();const sd0=$('#side'),keep=sd0?{t:sd0.dataset
  $('#nav').innerHTML=nav(a,b);closeNav();let html;
  const f={'':V.home,micro:V.micro,macro:V.macro,practice:V.practice,theme:()=>V.theme(b),spec:()=>V.spec(b),tracker:V.tracker,glossary:()=>V.glossary(b),diagrams:V.diagrams,diagram:()=>V.diagram(b),examples:V.examples,calcs:V.calcs,exam:V.exam,evaluation:V.evaluation,connections:()=>V.connections(b),revise:V.revise,account:V.account,papers:()=>V.papers(b),paper:()=>V.paper(b,c),settings:()=>ECON_SETTINGS.html(),search:()=>V.search(h.slice(7))}[a||''];
  html=(f||V.nf)();if(!['','micro','macro','theme','spec','practice'].includes(a||''))html=`<div class="page${['exam','account','tracker','connections','evaluation','glossary','examples','diagram','search'].includes(a)?' read':''}">${html}</div>`;
- const app=$('#app');app.dataset.view=a||'home';app.innerHTML=trail(a,b)+html;window.scrollTo(0,0);mount();dress();
- app.classList.remove('enter');if(a!='diagram'&&!app.querySelector('[data-dg]')){void app.offsetWidth;app.classList.add('enter')}
+ const app=$('#app');app.dataset.view=a||'home';app.innerHTML=trail(a,b)+html;window.scrollTo({top:0,behavior:'instant'});mount();dress();
+ app.classList.remove('enter');if(!document.startViewTransition&&a!='diagram'&&!app.querySelector('[data-dg]')){void app.offsetWidth;app.classList.add('enter')}
  if(a=='theme'&&c)document.getElementById('topic-'+c)?.scrollIntoView({behavior:'instant'});
  if(a=='settings')ECON_SETTINGS.init();
  {const sd=$('#side');if(sd){if(keep&&keep.t==sd.dataset.theme)sd.scrollTop=keep.top;const on=sd.querySelector('a.on');if(on){const r=on.getBoundingClientRect(),q=sd.getBoundingClientRect();if(r.top<q.top+50||r.bottom>q.bottom-50)sd.scrollTop+=r.top-q.top-q.height/2+r.height/2}}}
@@ -296,6 +296,8 @@ function route(){ECON_VIEWER.stop();const sd0=$('#side'),keep=sd0?{t:sd0.dataset
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-conf]');if(b){const k=b.dataset.conf;ST.set('c:'+k,ST.conf(k)==+b.dataset.v?0:+b.dataset.v);return}
  const t=e.target.closest('[data-track]');if(t){trackTheme=+t.dataset.track;rerender()}});
+// page changes cross-fade where the browser supports it; the header and lesson sidebar stay put
+function go(){if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return route();document.startViewTransition(route).ready.catch(()=>{})}
 document.addEventListener('DOMContentLoaded',()=>{document.title=C.name;$('#foot').innerHTML=`<nav aria-label="Footer">${[['','Home'],['micro','Microeconomics'],['macro','Macroeconomics'],...RES,['settings','Settings']].map(([h,t])=>`<a href="#/${h}">${t}</a>`).join('')}</nav>${esc(C.name)} · ${esc(C.board)} Economics A (9EC0) · Independent study resource, not affiliated with or endorsed by Pearson.`;
  const nv=$('#nav'),mb=$('#menubtn');mb.onclick=()=>{const o=nv.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
  document.addEventListener('click',e=>{const d=e.target.closest('.drop>button'),open=d&&d.getAttribute('aria-expanded')=='true';
@@ -303,7 +305,7 @@ document.addEventListener('DOMContentLoaded',()=>{document.title=C.name;$('#foot
   if(!e.target.closest('header.top'))closeNav();else if(e.target.closest('#nav a')&&e.target.closest('a').getAttribute('href')==location.hash)closeNav()});
  document.addEventListener('keydown',e=>{if(e.key=='Escape')closeNav()});
  document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches&&e.target.matches('#q,#q2')&&e.target.value.trim()){location.hash='#/search/'+encodeURIComponent(e.target.value.trim());e.target.value='';closeNav()}});
- window.addEventListener('hashchange',route);route()});
+ window.addEventListener('hashchange',go);route()});
 })();
 
 /* reading aids: collapse contents on small screens, back-to-top */
